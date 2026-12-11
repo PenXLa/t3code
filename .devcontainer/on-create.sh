@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # One-time container setup, baked into prebuilds. Content-dependent work
-# (dependency install, Chromium) lives in update-content.sh.
+# (dependency install, caches) lives in update-content.sh.
 set -euo pipefail
+
+sh "$(dirname -- "$0")/persist-home.sh"
 
 # The Vite+ CLI is the repo task runner (vp i, vp run dev, vp test run).
 # Download to a file first: a curl failure inside $( ) would yield an empty

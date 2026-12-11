@@ -9,7 +9,7 @@
 
 ## State and caching
 
-`T3CODE_HOME` points at the workspace's gitignored `.t3`. Named Docker volumes hold the pnpm store and root `node_modules` so container rebuilds stay fast and off slow host bind mounts. The host sees an empty `node_modules`; run tooling inside the container.
+`T3CODE_HOME` points at the workspace's gitignored `.t3`. User caches, Codex state, local tools, and SSH configuration persist in the gitignored `.devcontainer/data` directory through home-directory symlinks. `node_modules` stays in the workspace; no named Docker volumes are used. Run tooling inside the container.
 
 ## Out of scope
 
@@ -18,7 +18,7 @@
 
 ## Prebuilds
 
-Codespaces prebuilds bake in `onCreateCommand` and `updateContentCommand` automatically. Note that prebuild snapshots exclude named caching volumes, so a prebuild-first workflow may prefer dropping the volume mounts. Outside Codespaces, push a prebuilt image with:
+Codespaces prebuilds bake in `onCreateCommand` and `updateContentCommand` automatically. Outside Codespaces, push a prebuilt image with:
 
 ```bash
 devcontainer build --workspace-folder . --push true --image-name <registry>/t3code-devcontainer:latest
