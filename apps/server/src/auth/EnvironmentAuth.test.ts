@@ -77,6 +77,18 @@ const requestMetadata = {
   ipAddress: "192.168.1.23",
 };
 
+const makeLanBrowserSessionRequest = (
+  origin: string,
+  peer: string,
+  headers?: Readonly<Record<string, string>>,
+) =>
+  HttpServerRequest.fromWeb(
+    new Request(`${origin}/api/auth/lan-browser-session`, {
+      method: "POST",
+      headers: { origin, host: new URL(origin).host, ...headers },
+    }),
+  ).modify({ peerAddress: Option.some(peer) });
+
 it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
   "EnvironmentAuth.layer",
   (it) => {
@@ -86,15 +98,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
         Effect.gen(function* () {
           const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
           const origin = "http://192.168.1.50:3773";
-          const makeRequest = (requestOrigin: string, hostOrigin: string, peer: string) =>
-            HttpServerRequest.fromWeb(
-              new Request(`${hostOrigin}/api/auth/lan-browser-session`, {
-                method: "POST",
-                headers: { origin: requestOrigin, host: new URL(hostOrigin).host },
-              }),
-            ).modify({ peerAddress: Option.some(peer) });
-
-          const request = makeRequest(origin, origin, "192.168.1.23");
+          const request = makeLanBrowserSessionRequest(origin, "192.168.1.23");
           const state = yield* serverAuth.getSessionState(request);
           expect(state.auth.lanAutoLogin).toBe(enabled ? true : undefined);
           if (!enabled) {
@@ -104,10 +108,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
           }
 
           for (const deniedRequest of [
-            makeRequest("http://192.168.1.50:9999", origin, "192.168.1.23"),
-            makeRequest(origin, origin, "203.0.113.23"),
-            makeRequest("http://example.com", "http://example.com", "192.168.1.23"),
-            request.modify({ headers: { ...request.headers, "x-forwarded-for": "192.168.1.23" } }),
+            makeLanBrowserSessionRequest(origin, "192.168.1.23", {
+              origin: "http://192.168.1.50:9999",
+            }),
+            makeLanBrowserSessionRequest(origin, "203.0.113.23"),
+            makeLanBrowserSessionRequest("http://example.com", "192.168.1.23"),
+            makeLanBrowserSessionRequest(origin, "192.168.1.23", {
+              "x-forwarded-for": "192.168.1.23",
+            }),
           ]) {
             const denied = yield* Effect.flip(serverAuth.createLanBrowserSession(deniedRequest));
             expect(denied._tag).toBe("ServerAuthInvalidCredentialError");
@@ -121,6 +129,49 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
           expect(session.method).toBe("browser-session-cookie");
           expect(session.scopes).toContain("terminal:operate");
         }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web", lanAutoLogin: enabled }))),
+    );
+
+    it.effect("accepts one private client IP from the configured LAN proxy", () =>
+      Effect.gen(function* () {
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const origin = "https://t3.home.arpa";
+        const proxy = "::ffff:192.168.1.50";
+        const client = "192.168.1.23";
+        const headers = { "x-forwarded-for": client, "x-forwarded-proto": "https" };
+        const deniedRequests = [
+          makeLanBrowserSessionRequest(origin, proxy),
+          makeLanBrowserSessionRequest(origin, "192.168.1.51", headers),
+          makeLanBrowserSessionRequest(origin, proxy, {
+            ...headers,
+            "x-forwarded-for": "203.0.113.23",
+          }),
+          makeLanBrowserSessionRequest(origin, proxy, {
+            ...headers,
+            "x-forwarded-for": `${client}, 203.0.113.23`,
+          }),
+          makeLanBrowserSessionRequest(origin, proxy, {
+            ...headers,
+            origin: "https://other.home.arpa",
+          }),
+        ];
+        for (const request of deniedRequests) {
+          const denied = yield* Effect.flip(serverAuth.createLanBrowserSession(request));
+          expect(denied._tag).toBe("ServerAuthInvalidCredentialError");
+        }
+
+        const request = makeLanBrowserSessionRequest(origin, proxy, headers);
+        const issued = yield* serverAuth.createLanBrowserSession(request);
+        expect(issued.response.sessionMethod).toBe("browser-session-cookie");
+        expect(yield* serverAuth.listSessions()).toMatchObject([{ client: { ipAddress: client } }]);
+      }).pipe(
+        Effect.provide(
+          layerEnvironmentAuth({
+            mode: "web",
+            lanAutoLogin: true,
+            lanAutoLoginTrustedProxy: "192.168.1.50",
+          }),
+        ),
+      ),
     );
 
     it.effect("exchanges the reusable dev token for a local scoped OAuth session", () =>

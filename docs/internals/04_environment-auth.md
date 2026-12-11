@@ -155,6 +155,9 @@ The session endpoint checks the socket peer and the browser origin against the r
 private host check prevents a public DNS name that resolves to a LAN address from authorizing a
 session. Managed policy disallows this mode and revokes its sessions on startup.
 
+A configured proxy must match the socket peer and supply a single client IP. Requiring that IP
+keeps an incomplete proxy configuration from treating the proxy itself as a private client.
+
 ## The environment is the filesystem boundary
 
 Projects are organizational boundaries, not filesystem sandboxes. `filesystem:read` permits reading

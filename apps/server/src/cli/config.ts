@@ -23,6 +23,7 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 import { Argument, Flag } from "effect/cli";
 import * as CliError from "effect/cli/CliError";
 
+import { canonicalIpAddress } from "../auth/utils.ts";
 import { readBootstrapEnvelope } from "../bootstrap.ts";
 import { resolveServiceLauncherMode } from "../cloud/serviceLauncherClient.ts";
 import * as ServerConfig from "../config.ts";
@@ -143,6 +144,14 @@ const EnvServerConfig = Config.all({
     Config.withDefault("0"),
     Config.map((value) => value === "1"),
   ),
+  lanAutoLoginTrustedProxy: Config.schema(
+    Schema.Trim.check(
+      Schema.makeFilter((value) => value === "" || canonicalIpAddress(value) !== undefined, {
+        expected: "a single IP address or an empty value",
+      }),
+    ),
+    "T3CODE_LAN_AUTO_LOGIN_TRUSTED_PROXY",
+  ).pipe(Config.withDefault(""), Config.map(canonicalIpAddress)),
   t3Home: Config.String("T3CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devAllowedOrigins: Config.String("T3CODE_DEV_ALLOWED_ORIGINS").pipe(
@@ -549,6 +558,9 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     devUrl,
     ...(devAuthToken === undefined ? {} : { devAuthToken }),
     ...(env.lanAutoLogin ? { lanAutoLogin: true } : {}),
+    ...(env.lanAutoLoginTrustedProxy === undefined
+      ? {}
+      : { lanAutoLoginTrustedProxy: env.lanAutoLoginTrustedProxy }),
     devAllowedOrigins: env.devAllowedOrigins,
     noBrowser,
     startupPresentation,

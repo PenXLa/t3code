@@ -51,6 +51,21 @@ T3CODE_LAN_AUTO_LOGIN=1 t3 serve --host 192.168.1.10
 
 Every browser admitted through that address can get a session with terminal and file access. Restrict the port to your trusted network. Removing the variable stops new automatic sign-ins after restart. To end existing sessions early, revoke them in **Settings → Sharing & access**.
 
+If you use a reverse proxy, also set `T3CODE_LAN_AUTO_LOGIN_TRUSTED_PROXY` to the single IP address that the proxy connects from. For example, a proxy on the same machine can connect over loopback:
+
+```sh
+T3CODE_LAN_AUTO_LOGIN=1 T3CODE_LAN_AUTO_LOGIN_TRUSTED_PROXY=127.0.0.1 \
+  t3 serve --host 127.0.0.1
+```
+
+Use a private URL for the browser, such as `https://t3.home.arpa`. The proxy needs to preserve the browser's host and scheme, and overwrite `X-Forwarded-For` with the IP of the client that connected to it. For Nginx, add these to the location that proxies T3 Code:
+
+```nginx
+proxy_set_header Host $http_host;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-For $remote_addr;
+```
+
 ### Reach one machine several ways
 
 A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, T3 Connect). T3 Code automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. On Android, connections follow the saved order. For example, placing LAN and Tailscale above T3 Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Environments** (**Add route**).

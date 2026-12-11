@@ -59,7 +59,7 @@ import {
   PEER_LINK_PAIRING_SUBJECT_PREFIX,
 } from "../persistence/AuthPairingLinks.ts";
 import { requestUrl } from "../requestUrl.ts";
-import { deriveAuthClientMetadata } from "./utils.ts";
+import { canonicalIpAddress, deriveAuthClientMetadata } from "./utils.ts";
 
 const DEFAULT_SESSION_SUBJECT = "cli-issued-session";
 const LAN_AUTO_LOGIN_SUBJECT = "lan-auto-login";
@@ -856,6 +856,23 @@ function isBrowserOriginAllowed(
   );
 }
 
+function resolveLanAutoLoginClientIp(
+  request: HttpServerRequest.HttpServerRequest,
+  trustedProxy: string | undefined,
+): string | undefined {
+  if (request.headers["cf-ray"] !== undefined || request.headers.forwarded !== undefined) {
+    return undefined;
+  }
+  const peer = canonicalIpAddress(Option.getOrUndefined(request.peerAddress));
+  const forwardedFor = request.headers["x-forwarded-for"];
+  if (peer === undefined || (forwardedFor !== undefined && peer !== trustedProxy)) {
+    return undefined;
+  }
+
+  const clientIp = peer === trustedProxy ? canonicalIpAddress(forwardedFor) : peer;
+  return clientIp !== undefined && isPrivateNetworkHost(clientIp) ? clientIp : undefined;
+}
+
 /** @public */
 export const make = Effect.gen(function* () {
   const policy = yield* EnvironmentAuthPolicy.EnvironmentAuthPolicy;
@@ -1101,12 +1118,11 @@ export const make = Effect.gen(function* () {
   const createLanBrowserSession = Effect.fn("EnvironmentAuth.createLanBrowserSession")(function* (
     request: HttpServerRequest.HttpServerRequest,
   ) {
+    const clientIp = lanAutoLogin
+      ? resolveLanAutoLoginClientIp(request, config.lanAutoLoginTrustedProxy)
+      : undefined;
     if (
-      !lanAutoLogin ||
-      request.headers["cf-ray"] !== undefined ||
-      request.headers["forwarded"] !== undefined ||
-      request.headers["x-forwarded-for"] !== undefined ||
-      !Option.exists(request.peerAddress, isPrivateNetworkHost) ||
+      clientIp === undefined ||
       !Option.exists(
         requestUrl(request),
         (url) => request.headers.origin === url.origin && isPrivateNetworkHost(url.hostname),
@@ -1119,7 +1135,7 @@ export const make = Effect.gen(function* () {
     return yield* issueBrowserSession(
       yield* Ref.get(otherSessionRevocations),
       { subject: LAN_AUTO_LOGIN_SUBJECT, scopes: AuthStandardClientScopes },
-      deriveAuthClientMetadata({ request }),
+      { ...deriveAuthClientMetadata({ request }), ipAddress: clientIp },
     );
   });
 

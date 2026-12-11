@@ -113,6 +113,14 @@ function normalizeIpAddress(value: string | null | undefined): string | undefine
   return normalized.startsWith("::ffff:") ? normalized.slice("::ffff:".length) : normalized;
 }
 
+export function canonicalIpAddress(value: string | undefined): string | undefined {
+  const address = value?.trim();
+  if (!address) return undefined;
+  if (NodeNet.isIPv4(address)) return address;
+  if (!NodeNet.isIPv6(address) || address.includes("%")) return undefined;
+  return normalizeIpAddress(new NodeNet.SocketAddress({ address, family: "ipv6" }).address);
+}
+
 function inferDeviceType(userAgent: string | undefined): AuthClientMetadataDeviceType {
   if (!userAgent) {
     return "unknown";
