@@ -206,6 +206,7 @@ import {
   type CompiledClaudeModelSelection,
 } from "../../claudeModelOptions.ts";
 import * as ServerConfig from "../../config.ts";
+import * as NativeAgentMode from "../NativeAgentMode.ts";
 import { NativeTelemetryClient } from "../../resourceTelemetry/NativeTelemetryClient.ts";
 import * as PortScanner from "../../preview/PortScanner.ts";
 import * as ProcessRunner from "../../processRunner.ts";
@@ -2818,6 +2819,7 @@ export function makeClaudeQueryOptions(input: {
   readonly supportedDialogKinds?: ClaudeQueryOptions["supportedDialogKinds"];
   readonly allowDangerouslySkipPermissions?: boolean;
   readonly appendSystemPromptFileText?: string;
+  readonly nativeAgentMode?: boolean;
   // Flag settings, because a user's settings.json env beats the process env in Claude Code.
   readonly toolSearchOverride?: "true";
 }): ClaudeAgentSdkQueryOptions {
@@ -2910,9 +2912,31 @@ export function makeClaudeQueryOptions(input: {
           },
         } as ClaudeSdkSettings);
   const browserInstructions =
-    input.mcpServers !== undefined && input.browserToolsAvailable === true;
-  const deviceInstructions = input.mcpServers !== undefined && input.deviceToolsAvailable === true;
+    !input.nativeAgentMode &&
+    input.mcpServers !== undefined &&
+    input.browserToolsAvailable === true;
+  const deviceInstructions =
+    !input.nativeAgentMode && input.mcpServers !== undefined && input.deviceToolsAvailable === true;
   const agentFeedback = input.mcpServers === undefined ? "off" : (input.agentFeedback ?? "off");
+  const runtimeInstructions = input.nativeAgentMode
+    ? []
+    : [
+        buildRuntimeInstructions({
+          harness: "Claude Code",
+          agentFeedback,
+          runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
+        }) +
+          (input.mcpServers?.[CLAUDE_T3_MCP_SERVER] === undefined
+            ? ""
+            : T3_CODE_ORCHESTRATION_INSTRUCTIONS +
+              CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS +
+              CLAUDE_SEND_TO_USER_INSTRUCTIONS +
+              (browserInstructions ? `\n${CLAUDE_BROWSER_INSTRUCTIONS}\n` : "") +
+              (deviceInstructions
+                ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
+                : "")),
+      ];
+  const append = [...runtimeInstructions, ...launchAppendSystemPrompt].join("\n\n");
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
     // T3 names threads; a supplied title skips Claude's redundant naming request.
@@ -2965,23 +2989,7 @@ export function makeClaudeQueryOptions(input: {
     systemPrompt: {
       type: "preset" as const,
       preset: "claude_code" as const,
-      append: [
-        buildRuntimeInstructions({
-          harness: "Claude Code",
-          agentFeedback,
-          runtimePolicy: { cwd: input.cwd, workspace: input.workspace },
-        }) +
-          (input.mcpServers?.[CLAUDE_T3_MCP_SERVER] === undefined
-            ? ""
-            : T3_CODE_ORCHESTRATION_INSTRUCTIONS +
-              CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS +
-              CLAUDE_SEND_TO_USER_INSTRUCTIONS +
-              (browserInstructions ? `\n${CLAUDE_BROWSER_INSTRUCTIONS}\n` : "") +
-              (deviceInstructions
-                ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
-                : "")),
-        ...launchAppendSystemPrompt,
-      ].join("\n\n"),
+      ...(append === "" ? {} : { append }),
     },
     ...(deviceInstructions || browserInstructions || input.onStop !== undefined
       ? {
@@ -3854,6 +3862,7 @@ const withClaudeAppContext = (
 const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input: {
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
+  readonly nativeAgentMode: boolean;
   readonly priority?: SDKUserMessage["priority"];
   readonly uuid?: SDKUserMessage["uuid"];
   readonly attachmentsDir: string;
@@ -3878,47 +3887,46 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
     return message;
   }
 
-  const textWithAttachmentPaths = yield* providerMessageTextWithAttachmentPaths({
-    text: input.text,
-    attachments: input.attachments,
-    resolveExtractedTextPath: (path) =>
+  const attachmentPrompt = {
+    includeCapturedWindowContext: !input.nativeAgentMode,
+    text: input.nativeAgentMode
+      ? NativeAgentMode.attachmentMessageText(input.text, true)
+      : input.text,
+    resolveExtractedTextPath: (path: string) =>
       DocumentText.resolveExtractedTextPath(path).pipe(
         Effect.provideService(FileSystem.FileSystem, input.fileSystem),
       ),
-    resolveAttachmentPath: (attachment) =>
+    resolveAttachmentPath: (attachment: ChatAttachment) =>
       resolveAttachmentPath({ attachmentsDir: input.attachmentsDir, attachment }),
+  };
+  const allAttachmentsText = yield* providerMessageTextWithAttachmentPaths({
+    ...attachmentPrompt,
+    attachments: input.attachments,
   });
 
-  const dispatch =
+  const fullDispatch =
     input.skills === undefined
       ? undefined
-      : planClaudeSkillDispatch(textWithAttachmentPaths, input.skills, input.skillMentionsFrom);
+      : planClaudeSkillDispatch(allAttachmentsText, input.skills, input.skillMentionsFrom);
   const content: Array<ClaudeUserContentBlock> = [];
-  // Base64 adds a third to the payload. Leave room below Anthropic's 32 MB
-  // request limit for text, instructions, and SDK framing. The SDK does not
-  // expose document/context-window capabilities, so use the 100-page limit
-  // that also applies to models with less than a 1M-token context window.
-  if (dispatch?.leadingText !== undefined) {
-    content.push({ type: "text", text: dispatch.leadingText });
-  }
-
-  // Reserve all text and actual image bytes before considering any document,
-  // including images that follow it in attachment order.
+  // Reserve text and image bytes before any PDF, including images later in the attachment list.
+  // The SDK exposes no per-model PDF limits, so use the conservative 100-page limit.
   const images = new Map<number, ClaudeUserContentBlock>();
   const textBytes = Buffer.byteLength(
     encodeClaudeJson(
-      dispatch
+      fullDispatch
         ? [
-            ...(dispatch.leadingText === undefined
+            ...(fullDispatch.leadingText === undefined
               ? []
-              : [{ type: "text", text: dispatch.leadingText }]),
-            { type: "text", text: dispatch.commandText },
+              : [{ type: "text", text: fullDispatch.leadingText }]),
+            { type: "text", text: fullDispatch.commandText },
           ]
-        : [{ type: "text", text: textWithAttachmentPaths }],
+        : [{ type: "text", text: allAttachmentsText }],
     ),
   );
   input.pdfReservation.budget.pending.bytes += textBytes;
   input.pdfReservation.bytes += textBytes;
+  const documents = new Set<number>();
   for (const [index, attachment] of input.attachments.entries()) {
     if (attachment.type !== "image") continue;
     if (!isSupportedClaudeImageMimeType(attachment.mimeType)) {
@@ -4017,6 +4025,7 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
       };
       input.pdfReservation.budget.pending.bytes += retainedBytes;
       input.pdfReservation.bytes += retainedBytes;
+      documents.add(index);
       content.push(block);
       continue;
     }
@@ -4024,11 +4033,26 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
     if (image !== undefined) content.push(image);
   }
 
+  const text = input.nativeAgentMode
+    ? yield* providerMessageTextWithAttachmentPaths({
+        ...attachmentPrompt,
+        attachments: input.attachments.filter(
+          (_, index) => !images.has(index) && !documents.has(index),
+        ),
+      })
+    : allAttachmentsText;
+  const dispatch =
+    text === allAttachmentsText || input.skills === undefined
+      ? fullDispatch
+      : planClaudeSkillDispatch(text, input.skills, input.skillMentionsFrom);
+  if (dispatch?.leadingText !== undefined) {
+    content.unshift({ type: "text", text: dispatch.leadingText });
+  }
   // Images must precede the command block for skill expansion.
   if (dispatch) {
     content.push({ type: "text", text: dispatch.commandText });
-  } else if (textWithAttachmentPaths.length > 0) {
-    content.push({ type: "text", text: textWithAttachmentPaths });
+  } else if (text.length > 0) {
+    content.push({ type: "text", text });
   }
 
   return {
@@ -6926,6 +6950,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     }),
     openSession: Effect.fn("ClaudeAdapterV2.openSession")(
       function* (input: ProviderAdapter.ProviderAdapterV2OpenSessionInput) {
+        const nativeAgentMode = yield* NativeAgentMode.enabled;
         const promptSuggestionsEnabled = input.promptSuggestions ?? Effect.succeed(false);
         const sessionScope = yield* Effect.scope;
         const now = yield* DateTime.now;
@@ -15279,6 +15304,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             mcpOverrides.sdkSettings,
           );
           const queryOptions = makeClaudeQueryOptions({
+            nativeAgentMode,
             agentFeedback: turnInput.agentFeedback ?? "off",
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,
@@ -15703,7 +15729,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               turnInput.message.text,
               compileClaudeModelSelection(turnInput.modelSelection, modelCatalog).promptEffort,
             );
-            const appContext = turnInput.appContext ?? [];
+            const appContext = nativeAgentMode ? [] : (turnInput.appContext ?? []);
             const delivered = deliveredAppContext.get(nativeThreadId);
             let appContextSent = false;
             const userMessage =
@@ -15720,6 +15746,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                       uuid: promptUuid,
                     }
                   : yield* makeClaudeUserMessageWithAttachments({
+                      nativeAgentMode,
                       text: promptText,
                       // Mentions in inline handoff history are history, not this turn's skill.
                       ...(turnInput.inlineContextLength === undefined
@@ -16368,6 +16395,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 ? steerSelection
                 : undefined;
             const steerMessage = yield* makeClaudeUserMessageWithAttachments({
+              nativeAgentMode,
               text: applyClaudePromptEffortPrefix(
                 turnInput.message.text,
                 (
@@ -16387,7 +16415,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               Effect.provideService(Path.Path, path),
             );
             // Notes this turn's prompt or an earlier steer already carried are not sent again.
-            const appContext = turnInput.appContext ?? [];
+            const appContext = nativeAgentMode ? [] : (turnInput.appContext ?? []);
             const seenAppContext =
               currentTurn.appContextOffered ?? deliveredAppContext.get(existing.nativeThreadId);
             const userMessage = withClaudeAppContext(

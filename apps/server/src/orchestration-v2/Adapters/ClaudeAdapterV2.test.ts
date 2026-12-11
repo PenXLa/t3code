@@ -55,6 +55,8 @@ import {
 import { mcpAppFromToolItem } from "@t3tools/shared/toolOutput";
 import { assert, describe, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
+import * as ConfigProvider from "effect/ConfigProvider";
+import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@t3tools/shared/composerContextReferences";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -2144,6 +2146,16 @@ describe("ClaudeAdapterV2 resume compaction", () => {
 describe("ClaudeAdapterV2 attachments", () => {
   it.effect.each([
     {
+      name: "attachment-only message in native agent mode",
+      prompt: ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
+      expectedText: "",
+      command: undefined,
+      ultrathink: false,
+      resumed: false,
+      budget: "none",
+      nativeAgentMode: true,
+    },
+    {
       name: "ordinary text",
       prompt: "What’s in this image?",
       expectedText: "Ultrathink:\nWhat’s in this image?",
@@ -2172,7 +2184,7 @@ describe("ClaudeAdapterV2 attachments", () => {
     },
   ])(
     "preserves $name with native PDFs, images, and paths on sends and steering",
-    ({ prompt, expectedText, command, ultrathink, resumed, budget }) =>
+    ({ prompt, expectedText, command, ultrathink, resumed, budget, nativeAgentMode = false }) =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const idAllocator = yield* IdAllocator.IdAllocatorV2;
@@ -2195,6 +2207,7 @@ describe("ClaudeAdapterV2 attachments", () => {
           prefix: "t3-claude-v2-attachments-",
         });
         const offeredMessages: Array<SDKUserMessage> = [];
+        const systemPrompts: Array<unknown> = [];
         let failOpen = false;
         let failOffer = false;
         let cancelAfterQueue = false;
@@ -2210,7 +2223,7 @@ describe("ClaudeAdapterV2 attachments", () => {
           idAllocator,
           queryRunner: {
             allocateSessionId: Effect.succeed("native-thread-claude-attachments"),
-            open: () =>
+            open: ({ options }) =>
               Effect.gen(function* () {
                 if (failOpen) {
                   failOpen = false;
@@ -2219,6 +2232,7 @@ describe("ClaudeAdapterV2 attachments", () => {
                     cause: "rejected open",
                   });
                 }
+                systemPrompts.push(options.systemPrompt);
                 const messages = yield* Queue.unbounded<SDKMessage>();
                 return {
                   messages: Stream.fromQueue(messages),
@@ -2269,12 +2283,22 @@ describe("ClaudeAdapterV2 attachments", () => {
         });
         const threadId = ThreadId.make("thread-claude-attachments");
         const providerSessionId = ProviderSessionId.make("provider-session-claude-attachments");
-        const runtime = yield* adapter.openSession({
-          threadId,
-          providerSessionId,
-          modelSelection,
-          runtimePolicy: CLAUDE_TEST_RUNTIME_POLICY,
-        });
+        const runtime = yield* adapter
+          .openSession({
+            threadId,
+            providerSessionId,
+            modelSelection,
+            runtimePolicy: CLAUDE_TEST_RUNTIME_POLICY,
+          })
+          .pipe(
+            Effect.provide(
+              ConfigProvider.layer(
+                ConfigProvider.fromEnv({
+                  env: { T3CODE_NATIVE_AGENT_MODE: String(nativeAgentMode) },
+                }),
+              ),
+            ),
+          );
         const providerThread = yield* runtime.ensureThread({
           threadId,
           modelSelection,
@@ -2541,14 +2565,16 @@ describe("ClaudeAdapterV2 attachments", () => {
         const expectedDocumentPath = path.join(attachmentsDir, attachmentRelativePath(document)!);
         const attachmentNotes = `\n\n[Attached image "diagram.png" is saved at: ${expectedAttachmentPath}]${resumed ? "" : `\n\n[Attached file "requirements.pdf" is saved at: ${expectedDocumentPath}]`}`;
         const requestBlock = { type: "text" as const, text: expectedText + attachmentNotes };
-        const expectedContent = command
-          ? [
-              requestBlock,
-              expectedImageBlock,
-              ...(!resumed ? [expectedDocumentBlock] : []),
-              { type: "text" as const, text: command + attachmentNotes },
-            ]
-          : [expectedImageBlock, ...(!resumed ? [expectedDocumentBlock] : []), requestBlock];
+        const expectedContent = nativeAgentMode
+          ? [expectedImageBlock, expectedDocumentBlock]
+          : command
+            ? [
+                requestBlock,
+                expectedImageBlock,
+                ...(!resumed ? [expectedDocumentBlock] : []),
+                { type: "text" as const, text: command + attachmentNotes },
+              ]
+            : [expectedImageBlock, ...(!resumed ? [expectedDocumentBlock] : []), requestBlock];
         assert.deepEqual(offeredMessages[0]?.message.content, expectedContent);
 
         const providerTurnId = idAllocator.derive.providerTurn({
@@ -2579,6 +2605,19 @@ describe("ClaudeAdapterV2 attachments", () => {
         assert.equal(offeredMessages[1]?.priority, "next");
         assert.deepEqual(offeredMessages[1]?.message.content, expectedContent);
         const documentPath = path.join(attachmentsDir, attachmentRelativePath(document)!);
+        if (nativeAgentMode) {
+          assert.deepEqual(systemPrompts, [{ type: "preset", preset: "claude_code" }]);
+          yield* fileSystem.writeFileString(documentPath, "not a PDF");
+          yield* steering;
+          assert.deepEqual(offeredMessages[2]?.message.content, [
+            expectedImageBlock,
+            {
+              type: "text",
+              text: `[Attached file "requirements.pdf" is saved at: ${documentPath}]`,
+            },
+          ]);
+          return;
+        }
         for (const scenario of [
           "pages",
           "bytes",

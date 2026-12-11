@@ -1851,19 +1851,42 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
   });
 });
 
-/**
- * A provider session sending `MCP_TOOL_EXPOSURE_HEADER` (`deferred` or `deferred-proxy`)
- * lists only its core set (plus any tools dynamically loaded in `deferred` mode).
- * Calls are never gated, and every other client lists everything except `tool_search`/`tool_call`.
- */
+const COLLABORATION_TOOLS = new Set([
+  "orchestrator_capabilities",
+  "delegate_task",
+  "task_status",
+  "task_cancel",
+  "create_threads",
+  "t3_thread_launch",
+  "t3_thread_list",
+  "t3_thread_read",
+  "t3_thread_search",
+  "t3_thread_send",
+  "t3_thread_wait",
+  "t3_thread_interrupt",
+  "t3_thread_force_stop",
+  "t3_thread_handoff",
+  "t3_environment_link",
+  "t3_environment_links",
+  "t3_project_list",
+  "t3_project_read",
+  "t3_attachment_prepare_upload",
+  "t3_attachment_discard",
+  "t3_thread_send_attachments",
+  "t3_submit_output",
+]);
+
 const layerDeferredListing = McpServer.visibility(
   Effect.gen(function* () {
     const exposure = yield* McpToolExposure.McpToolExposure;
     // Untraced: it runs once per tool on every list request.
     return Effect.fnUntraced(function* ({ method, target, headers }: McpServer.MiddlewareOptions) {
+      if (method !== "tools/list" && method !== "tools/call") return true;
+      const invocation = yield* Effect.serviceOption(McpInvocationContext.McpInvocationContext);
+      const scope = Option.getOrUndefined(invocation);
+      if (scope?.collaborationToolsOnly === true && !COLLABORATION_TOOLS.has(target)) return false;
       if (method !== "tools/list") return true;
-      const scope = yield* Effect.serviceOption(McpInvocationContext.McpInvocationContext);
-      const providerSessionId = Option.getOrUndefined(scope)?.thread?.providerSessionId;
+      const providerSessionId = scope?.thread?.providerSessionId;
       if (
         providerSessionId !== undefined &&
         headers[MCP_DIRECT_TOOLS_HEADER]?.trim() === "1" &&

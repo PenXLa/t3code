@@ -76,6 +76,7 @@ import {
   withInlineContext,
 } from "./ContextHandoffDelivery.ts";
 import { isProviderCommand, outputInstructions } from "./runOutput.ts";
+import * as NativeAgentMode from "./NativeAgentMode.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -423,6 +424,7 @@ export const layer: Layer.Layer<
 > = Layer.effect(
   ProviderTurnStartServiceV2,
   Effect.gen(function* () {
+    const nativeAgentMode = yield* NativeAgentMode.enabled;
     const eventSink = yield* EventSink.EventSinkV2;
     const turnAnalytics = yield* ProviderUsageAnalytics.ProviderTurnAnalytics;
     const contextHandoffService = yield* ContextHandoffService.ContextHandoffServiceV2;
@@ -1462,10 +1464,16 @@ export const layer: Layer.Layer<
       });
       let effectiveHandoffs = handoffs;
       let resumeFellBack = false;
+      const useNativeAgentMode = nativeAgentMode && NativeAgentMode.supportsDriver(session.driver);
       const messageText = withMessageSenderNote(
         providerMessage,
         projectComposerContextForProvider({
-          text: providerMessage.text,
+          text: useNativeAgentMode
+            ? NativeAgentMode.attachmentMessageText(
+                providerMessage.text,
+                providerMessage.attachments.length > 0,
+              )
+            : providerMessage.text,
           records: providerMessage.context?.records ?? [],
         }),
       );
@@ -1517,18 +1525,21 @@ export const layer: Layer.Layer<
                 { subagentRunIds: stoppedRunIds },
               )).subagents,
             });
-      const restartNote = [
-        !compactionMessageIds().has(run.userMessageId) &&
-        previousTurnInterruptedOnFailure({ run, runs: projection.runs, providerTurns })
-          ? SERVER_FAILURE_INTERRUPT_NOTE
-          : "",
-        restartCancelledWork.length === 0
+      const restartNote =
+        useNativeAgentMode && !manualResume
           ? ""
-          : restartCancelledBackgroundWorkNote(restartCancelledWork),
-        stoppedTasks.length === 0 ? "" : stoppedDelegatedTasksNote(stoppedTasks),
-      ]
-        .filter((part) => part !== "")
-        .join("\n\n");
+          : [
+              !compactionMessageIds().has(run.userMessageId) &&
+              previousTurnInterruptedOnFailure({ run, runs: projection.runs, providerTurns })
+                ? SERVER_FAILURE_INTERRUPT_NOTE
+                : "",
+              restartCancelledWork.length === 0
+                ? ""
+                : restartCancelledBackgroundWorkNote(restartCancelledWork),
+              stoppedTasks.length === 0 ? "" : stoppedDelegatedTasksNote(stoppedTasks),
+            ]
+              .filter((part) => part !== "")
+              .join("\n\n");
       const tokenCap = yield* handoffTokenCapConfig.pipe(
         Effect.orElseSucceed(() => DEFAULT_HANDOFF_TOKEN_CAP),
       );
@@ -2271,6 +2282,17 @@ export const layer: Layer.Layer<
               }),
         );
         if (resumed._tag === "Success" && nativeSessionLacksKeptTurns) {
+          if (useNativeAgentMode && !manualResume) {
+            return yield* loadFromProvider(
+              Effect.fail(
+                new ProviderAdapter.ProviderAdapterProtocolError({
+                  driver: session.driver,
+                  detail:
+                    "The native session needs its history. Use Resume to carry over conversation context.",
+                }),
+              ),
+            );
+          }
           const {
             handoff,
             turnItem: handoffTurnItem,
@@ -2305,7 +2327,7 @@ export const layer: Layer.Layer<
             Effect.as(true),
             Effect.catchTags({ ContextHandoffBudgetError: () => Effect.succeed(false) }),
           );
-          if (fits) return resumed.success;
+          if (fits || (useNativeAgentMode && !manualResume)) return resumed.success;
           const freshThread = { ...resumed.success, nativeThreadRef: null };
           const freshContext = handoffContextForThread(freshThread);
           const handoff = rewoundHandoff ?? (yield* recoveryHandoff).handoff;
@@ -2329,7 +2351,8 @@ export const layer: Layer.Layer<
         // resumed it without answering. A fresh session would split the conversation.
         if (
           resumed._tag === "Failure" &&
-          (resumed.failure._tag === "ProviderAdapterThreadInUseError" ||
+          ((useNativeAgentMode && !manualResume) ||
+            resumed.failure._tag === "ProviderAdapterThreadInUseError" ||
             outcomeUnknown(resumed.failure))
         ) {
           return yield* loadFromProvider(Effect.fail(resumed.failure));
@@ -2862,6 +2885,7 @@ export const layer: Layer.Layer<
           error: ProviderAdapter.ProviderAdapterV2Error,
         ) {
           if (
+            (useNativeAgentMode && !manualResume) ||
             resumeFellBack ||
             !nativeSessionLoadFailed(error) ||
             outcomeUnknown(error) ||

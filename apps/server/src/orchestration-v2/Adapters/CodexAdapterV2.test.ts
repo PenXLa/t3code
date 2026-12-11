@@ -6,6 +6,8 @@ import {
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
+  ChatAttachmentId,
+  ChatImageAttachment,
   CommandId,
   CheckpointId,
   CodexSettings,
@@ -38,13 +40,15 @@ import * as CodexReplay from "effect-codex-app-server/replay";
 import * as CodexError from "effect-codex-app-server/errors";
 import type * as CodexSchema from "effect-codex-app-server/schema";
 import * as DateTime from "effect/DateTime";
+import * as ConfigProvider from "effect/ConfigProvider";
 import * as Deferred from "effect/Deferred";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 import * as FileSystem from "effect/FileSystem";
 import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@t3tools/shared/mcpApp";
-import { resolveAttachmentPathById } from "../../attachmentStore.ts";
+import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@t3tools/shared/composerContextReferences";
+import { resolveAttachmentPath, resolveAttachmentPathById } from "../../attachmentStore.ts";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as PubSub from "effect/PubSub";
@@ -2718,6 +2722,121 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           ),
         ),
       ),
+  );
+
+  it.effect("sends only the attached image in native agent mode with collaboration connected", () =>
+    Effect.gen(function* () {
+      const scenario = "native-agent-image";
+      const nativeThreadId = "native-agent-image-thread";
+      const threadId = ThreadId.make(`thread-${scenario}`);
+      yield* (yield* McpProviderSessions.McpProviderSessions).set({
+        environmentId: EnvironmentId.make("native-agent-environment"),
+        threadId,
+        providerSessionId: `provider-session-${scenario}`,
+        providerInstanceId: ProviderInstanceId.make("codex"),
+        endpoint: "http://127.0.0.1:43123/mcp",
+        authorizationHeader: "Bearer test",
+        browserToolsAvailable: false,
+      });
+      const imageInput = [{ type: "image", url: "data:image/png;base64,AQIDBA==" }];
+      const entries = codexReplayPreamble({
+        nativeThreadId,
+        nativeTurnId: "native-agent-image-turn",
+        prompt: ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
+      }).map((entry) => {
+        if (
+          entry.type !== "expect_outbound" ||
+          !Predicate.isObject(entry.frame) ||
+          !Predicate.isObject(entry.frame.params)
+        )
+          return entry;
+        if (entry.label === "thread/start") {
+          return {
+            ...entry,
+            frame: {
+              ...entry.frame,
+              params: {
+                ...entry.frame.params,
+                config: {
+                  mcp_optional_startup_grace_ms: 10_000,
+                  "features.concurrent_reasoning_summaries": true,
+                },
+              },
+            },
+          };
+        }
+        return entry.label === "turn/start"
+          ? {
+              ...entry,
+              frame: { ...entry.frame, params: { ...entry.frame.params, input: imageInput } },
+            }
+          : entry;
+      });
+      let threadStart: unknown;
+      let turnStart: unknown;
+      const harness = yield* makeCodexReplayHarness(
+        makeCodexReplayTranscript({ scenario, entries }),
+        () => Effect.void,
+        (method, params) =>
+          Effect.sync(() => {
+            if (method === "thread/start") threadStart = params;
+            if (method === "turn/start") turnStart = params;
+          }),
+      );
+      const attachment = ChatImageAttachment.make({
+        type: "image",
+        id: ChatAttachmentId.make("native-agent-image-12345678-1234-1234-1234-123456789abc"),
+        name: "image.png",
+        mimeType: "image/png",
+        sizeBytes: 4,
+      });
+      const fileSystem = yield* FileSystem.FileSystem;
+      yield* fileSystem.writeFile(
+        resolveAttachmentPath({
+          attachmentsDir: harness.serverConfig.attachmentsDir,
+          attachment,
+        })!,
+        Uint8Array.from([1, 2, 3, 4]),
+      );
+      const turn = makeCodexTestTurnInput({
+        threadId,
+        providerThread: harness.providerThread,
+        now: yield* DateTime.now,
+        attemptId: RunAttemptId.make("native-agent-image-attempt"),
+        text: ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
+      });
+      yield* harness.runtime.startTurn({
+        ...turn,
+        message: { ...turn.message, attachments: [attachment] },
+        runtimePolicy: {
+          ...turn.runtimePolicy,
+          workspace: {
+            folders: [{ name: "api", path: "/work/api", isGitRepository: true }],
+            extraRoots: ["/work/api"],
+          },
+        },
+        appContext: [{ key: "mcp_app_test", text: "Unexpected app context" }],
+      });
+      assert.isObject(threadStart);
+      const { config } = threadStart as { config: Record<string, unknown> };
+      assert.notProperty(config, "tools.update_plan.enabled");
+      assert.property(config, "mcp_servers.t3-code-direct");
+      assert.notProperty(turnStart, "additionalContext");
+      assert.propertyVal(turnStart, "threadId", nativeThreadId);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(
+        Layer.mergeAll(
+          ConfigProvider.layer(
+            ConfigProvider.fromEnv({ env: { T3CODE_NATIVE_AGENT_MODE: "true" } }),
+          ),
+          IdAllocator.layer,
+          McpProviderSessions.layer,
+          NodeServices.layer,
+          NodeCrypto.layer,
+        ),
+      ),
+    ),
   );
 
   it.effect("adds the session MCP server and gives stdio servers the thread id", () =>

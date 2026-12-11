@@ -21,6 +21,7 @@ import * as Stream from "effect/Stream";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as EventSink from "./EventSink.ts";
+import * as NativeAgentMode from "./NativeAgentMode.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 
@@ -121,6 +122,7 @@ export const layer: Layer.Layer<
 > = Layer.effect(
   ProviderTurnControlServiceV2,
   Effect.gen(function* () {
+    const nativeAgentMode = yield* NativeAgentMode.enabled;
     const eventSink = yield* EventSink.EventSinkV2;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
@@ -448,11 +450,13 @@ export const layer: Layer.Layer<
               cause: "The persisted steering message or target run is missing.",
             });
           }
-          const appContext = yield* McpAppModelContext.forProvider(
-            mcpAppModelContext,
-            input.threadId,
-          );
-          yield* loaded.session.value
+          const session = loaded.session.value;
+          const useNativeAgentMode =
+            nativeAgentMode && NativeAgentMode.supportsDriver(session.driver);
+          const appContext = useNativeAgentMode
+            ? []
+            : yield* McpAppModelContext.forProvider(mcpAppModelContext, input.threadId);
+          yield* session
             .steerTurn({
               threadId: input.threadId,
               runId: run.id,
@@ -467,7 +471,12 @@ export const layer: Layer.Layer<
                 text: withMessageSenderNote(
                   message,
                   projectComposerContextForProvider({
-                    text: message.text,
+                    text: useNativeAgentMode
+                      ? NativeAgentMode.attachmentMessageText(
+                          message.text,
+                          message.attachments.length > 0,
+                        )
+                      : message.text,
                     records: message.context?.records ?? [],
                   }),
                 ),

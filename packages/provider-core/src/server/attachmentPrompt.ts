@@ -162,6 +162,7 @@ export const providerMessageTextWithAttachmentPaths = Effect.fn(
 )(function* (input: {
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
+  readonly includeCapturedWindowContext?: boolean;
   readonly resolveAttachmentPath: (attachment: ChatAttachment) => string | null;
   readonly resolveExtractedTextPath?:
     | ((path: string) => Effect.Effect<string | undefined>)
@@ -181,6 +182,7 @@ export const providerMessageTextWithAttachmentPaths = Effect.fn(
         : `[Attached ${attachment.type} "${attachment.name}" is saved at: ${path}${extracted ? ` (text extracted to: ${extracted})` : ""}]`;
     text = text ? `${text}\n\n${context}` : context;
   }
+  if (input.includeCapturedWindowContext === false) return text;
 
   const truncationNotice =
     "[Optional captured-window context was truncated to fit the prompt budget. Attachments are listed above.]";

@@ -35,6 +35,12 @@ in place.
 
 See [images and videos](#images-and-videos-in-messages) for previewing and saving media.
 
+## Native agent mode
+
+Set `T3CODE_NATIVE_AGENT_MODE=true` on the environment's server, restart it, and start a new Codex or Claude Code thread. Ordinary messages skip T3 Code's session instructions, and T3 Code's MCP server exposes tools for delegation and thread coordination. Provider-native tools and configuration still apply.
+
+You can send an attachment by itself. Supported images and PDFs are sent in the provider's native format. Other files are sent by path. Actions you choose, such as quoting a message, switching providers with history, or pressing **Resume**, can still add context.
+
 ## Send while the agent is working
 
 Choose your default follow-up behavior in **Settings → Chat → Follow-up behavior** (per client):

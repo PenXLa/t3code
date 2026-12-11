@@ -1801,6 +1801,7 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
         ["deferringToken", scopeFor("deferringToken")],
         ["proxyToken", scopeFor("proxyToken")],
         ["otherToken", scopeFor("otherToken")],
+        ["nativeToken", { ...scopeFor("nativeToken"), collaborationToolsOnly: true }],
       ]);
       const tool = (name: string, description: string) =>
         Tool.make(name, {
@@ -1976,6 +1977,10 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
       const deferring = yield* session("deferringToken", "deferred");
       const proxying = yield* session("proxyToken", "deferred-proxy");
       const other = yield* session("otherToken");
+      const native = yield* session("nativeToken");
+      expect(yield* native.listed).toEqual(["delegate_task"]);
+      expect((yield* native.call("delegate_task", {})).result).toBeDefined();
+      expect((yield* native.call("preview_open", {})).error?.message).toContain("preview_open");
       expect(yield* deferring.listed).toEqual(["delegate_task", "tool_search"]);
       expect(yield* proxying.listed).toEqual(["delegate_task", "tool_call", "tool_search"]);
       expect(yield* other.listed).toEqual([

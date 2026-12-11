@@ -21,6 +21,7 @@ export interface McpCredentialRequest {
   readonly browserToolsAvailable?: boolean;
   readonly capabilities?: ReadonlySet<McpInvocationContext.McpCapability>;
   readonly subagent?: boolean;
+  readonly collaborationToolsOnly?: boolean;
 }
 
 export interface McpIssuedCredential {
@@ -136,6 +137,7 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
           subagent: request.subagent === true,
         },
         client: undefined,
+        ...(request.collaborationToolsOnly === true ? { collaborationToolsOnly: true } : {}),
         capabilities: new Set<McpInvocationContext.McpCapability>([
           "orchestration",
           "worktree",
