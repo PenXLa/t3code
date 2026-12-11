@@ -105,6 +105,8 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   the stated trust assumption; device approval is the mitigation.
 - `T3CODE_DEV_AUTH_TOKEN` and dev startup URLs are administrative by design and
   ignored outside development servers.
+- `T3CODE_LAN_AUTO_LOGIN=1` explicitly lets direct, same-origin requests on a private
+  network start browser sessions. The operator controls who can reach that listener.
 - A webhook URL is a credential for one task. Unless the task requires a
   signature, whoever holds the URL can start that task's run, and the request's
   content, within the route's limits, is theirs to choose. It is a finding when

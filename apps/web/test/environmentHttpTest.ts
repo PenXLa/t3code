@@ -33,6 +33,7 @@ interface EnvironmentHttpTestScenario {
   readonly descriptor?: () => Effect.Effect<ExecutionEnvironmentDescriptor>;
   readonly session?: () => Effect.Effect<AuthSessionState>;
   readonly browserSession?: BrowserSessionHandler;
+  readonly lanBrowserSession?: () => Effect.Effect<AuthBrowserSessionResult>;
   readonly pairingCredential?: (
     payload: AuthCreatePairingCredentialInput,
   ) => Effect.Effect<AuthPairingCredentialResult>;
@@ -100,6 +101,10 @@ export async function installEnvironmentHttpTest(scenario: EnvironmentHttpTestSc
                   scenario.browserSession?.(payload) ?? unexpectedEndpoint("auth.browserSession")
                 );
               }),
+            )
+            .handle(
+              "lanBrowserSession",
+              () => scenario.lanBrowserSession?.() ?? unexpectedEndpoint("auth.lanBrowserSession"),
             )
             .handle("token", () => unexpectedEndpoint("auth.token"))
             .handle("webSocketTicket", () => unexpectedEndpoint("auth.webSocketTicket"))

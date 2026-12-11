@@ -320,7 +320,7 @@ async function bootstrapServerAuth(urlCredential: string | null): Promise<Server
   }
 
   const bootstrapCredential = urlCredential ?? getDesktopBootstrapCredential();
-  if (!bootstrapCredential) {
+  if (!bootstrapCredential && !currentSession.auth.lanAutoLogin) {
     return {
       status: "requires-auth",
       auth: currentSession.auth,
@@ -328,7 +328,15 @@ async function bootstrapServerAuth(urlCredential: string | null): Promise<Server
   }
 
   try {
-    await exchangeBootstrapCredential(bootstrapCredential);
+    if (bootstrapCredential) {
+      await exchangeBootstrapCredential(bootstrapCredential);
+    } else {
+      await runPrimaryHttp(
+        PrimaryEnvironmentHttpClient.pipe(
+          Effect.flatMap((client) => client.auth.lanBrowserSession()),
+        ),
+      );
+    }
     await waitForAuthenticatedSessionAfterBootstrap();
     return { status: "authenticated" };
   } catch (error) {

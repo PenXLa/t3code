@@ -148,6 +148,13 @@ Each environment hashes the value into its own database record and keeps indepen
 signing keys, and revocation state. Normal credentials always take precedence: a rejected normal
 credential never falls back to the reusable dev credential.
 
+### LAN automatic sign-in
+
+An operator can make private-network reachability the admission check for the self-hosted Web app.
+The session endpoint checks the socket peer and the browser origin against the request host. The
+private host check prevents a public DNS name that resolves to a LAN address from authorizing a
+session. Managed policy disallows this mode and revokes its sessions on startup.
+
 ## The environment is the filesystem boundary
 
 Projects are organizational boundaries, not filesystem sandboxes. `filesystem:read` permits reading

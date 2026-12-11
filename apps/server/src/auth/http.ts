@@ -386,6 +386,31 @@ export const layer = HttpApiBuilder.group(
         ),
       )
       .handle(
+        "lanBrowserSession",
+        Effect.fn("environment.auth.lanBrowserSession")(
+          function* (args) {
+            yield* annotateEnvironmentRequest(args.endpoint.identifier);
+            const request = yield* HttpServerRequest.HttpServerRequest;
+            const result = yield* serverAuth.createLanBrowserSession(request);
+            yield* appendSessionCookie(
+              request,
+              sessions.cookieName,
+              result.sessionToken,
+              result.response.expiresAt,
+            );
+            yield* appendCredentialResponseHeaders;
+            return result.response;
+          },
+          Effect.catchTags({
+            ServerAuthInvalidCredentialError: () =>
+              failEnvironmentAuthInvalid("invalid_credential"),
+          }),
+          Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (error) =>
+            failEnvironmentInternal("browser_session_issuance_failed", error),
+          ),
+        ),
+      )
+      .handle(
         "token",
         Effect.fn("environment.auth.token")(
           function* (args) {

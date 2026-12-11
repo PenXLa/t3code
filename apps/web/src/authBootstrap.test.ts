@@ -97,6 +97,7 @@ async function installAuthApi(input: {
   readonly browserSession?: (
     credential: string,
   ) => Effect.Effect<AuthBrowserSessionResult, EnvironmentAuthInvalidError>;
+  readonly lanBrowserSession?: () => Effect.Effect<AuthBrowserSessionResult>;
   readonly pairingCredential?: (payload: AuthCreatePairingCredentialInput) => Effect.Effect<{
     readonly id: string;
     readonly credential: string;
@@ -109,6 +110,7 @@ async function installAuthApi(input: {
     ...(input.browserSession
       ? { browserSession: (payload) => input.browserSession!(payload.credential) }
       : {}),
+    ...(input.lanBrowserSession ? { lanBrowserSession: input.lanBrowserSession } : {}),
     ...(input.pairingCredential
       ? { pairingCredential: (payload) => input.pairingCredential!(payload) }
       : {}),
@@ -133,6 +135,22 @@ describe("resolveInitialServerAuthGateState", () => {
     vi.unstubAllEnvs();
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("automatically signs in a browser when the server offers LAN sign-in", async () => {
+    const auth = { ...LOOPBACK_AUTH, lanAutoLogin: true } as const;
+    let currentSession = unauthenticatedSession(auth);
+    const testApi = await installAuthApi({
+      session: () => currentSession,
+      lanBrowserSession: () =>
+        Effect.sync(() => {
+          currentSession = authenticatedSession(auth);
+          return browserSession(["orchestration:read"]);
+        }),
+    });
+    const { resolveInitialServerAuthGateState } = await import("./environments/primary");
+    await expect(resolveInitialServerAuthGateState()).resolves.toEqual({ status: "authenticated" });
+    expect(testApi.calls.browserSession).toEqual([]);
   });
 
   it("reuses an in-flight silent bootstrap attempt", async () => {

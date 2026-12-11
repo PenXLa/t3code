@@ -27,7 +27,7 @@ import {
   type EnvironmentAuthCredentialFailureReason as EnvironmentAuthCredentialFailureReasonType,
   mcpClientScopes,
 } from "@t3tools/contracts";
-import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
+import { isLocalLoopbackHost, isPrivateNetworkHost } from "@t3tools/shared/hostClassification";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -59,8 +59,10 @@ import {
   PEER_LINK_PAIRING_SUBJECT_PREFIX,
 } from "../persistence/AuthPairingLinks.ts";
 import { requestUrl } from "../requestUrl.ts";
+import { deriveAuthClientMetadata } from "./utils.ts";
 
 const DEFAULT_SESSION_SUBJECT = "cli-issued-session";
+const LAN_AUTO_LOGIN_SUBJECT = "lan-auto-login";
 export const INTERNAL_ADMINISTRATIVE_BOOTSTRAP_SUBJECT = "administrative-bootstrap";
 /** Sessions and pairing links T3 Connect minted for a device signed in to the linked account. */
 export const CLOUD_CONNECT_SUBJECT = "cloud-connect";
@@ -519,12 +521,13 @@ export class EnvironmentAuth extends Context.Service<
       requestMetadata: AuthClientMetadata,
       previousSessionToken?: string,
     ) => Effect.Effect<
-      {
-        readonly response: AuthBrowserSessionResult;
-        readonly sessionToken: string;
-        readonly cookieName?: string;
-        readonly expireNormalCookie?: boolean;
-      },
+      BootstrapExchangeResult,
+      ServerAuthInvalidCredentialError | ServerAuthInternalError
+    >;
+    readonly createLanBrowserSession: (
+      request: HttpServerRequest.HttpServerRequest,
+    ) => Effect.Effect<
+      BootstrapExchangeResult,
       ServerAuthInvalidCredentialError | ServerAuthInternalError
     >;
     readonly exchangeBootstrapCredentialForAccessToken: (
@@ -860,10 +863,17 @@ export const make = Effect.gen(function* () {
   const sessions = yield* SessionStore.SessionStore;
   const secretStore = yield* ServerSecretStore.ServerSecretStore;
   const digest = yield* Digest.Digest;
-  const descriptor = yield* policy.getDescriptor();
   const config = yield* ServerConfig.ServerConfig;
   const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
   const devAuth = resolveReusableDevAuth(config);
+  const lanAutoLogin =
+    config.mode === "web" &&
+    config.lanAutoLogin === true &&
+    ManagedLimits.allowsAuthPolicy(managedPolicy, "unsafe-no-auth");
+  const descriptor: ServerAuthDescriptor = {
+    ...(yield* policy.getDescriptor()),
+    ...(lanAutoLogin ? { lanAutoLogin: true } : {}),
+  };
 
   const authenticateToken = (
     token: string,
@@ -1013,6 +1023,35 @@ export const make = Effect.gen(function* () {
       connectTrustLock.withPermits(1),
     );
 
+  const issueBrowserSession = Effect.fn("EnvironmentAuth.issueBrowserSession")(function* (
+    revocationsAtStart: number,
+    grant: Pick<PairingGrantStore.BootstrapGrant, "subject" | "scopes" | "label">,
+    client: AuthClientMetadata,
+    replaceSessionId?: AuthSessionId,
+  ) {
+    const session = yield* issueUnlessOthersRevokedSince(
+      revocationsAtStart,
+      sessions
+        .issue({
+          method: "browser-session-cookie",
+          subject: grant.subject,
+          scopes: grant.scopes,
+          ...(replaceSessionId === undefined ? {} : { replaceSessionId }),
+          client: { ...client, ...(grant.label ? { label: grant.label } : {}) },
+        })
+        .pipe(Effect.mapError((cause) => new ServerAuthAuthenticatedSessionIssueError({ cause }))),
+    );
+    return {
+      response: {
+        authenticated: true,
+        ...authScopeResponse(session.scopes),
+        sessionMethod: session.method,
+        expiresAt: DateTime.toUtc(session.expiresAt),
+      } satisfies AuthBrowserSessionResult,
+      sessionToken: session.token,
+    } satisfies BootstrapExchangeResult;
+  });
+
   const createBrowserSession: EnvironmentAuth["Service"]["createBrowserSession"] = Effect.fn(
     "EnvironmentAuth.createBrowserSession",
   )(function* (credential, requestMetadata, previousSessionToken) {
@@ -1051,32 +1090,37 @@ export const make = Effect.gen(function* () {
     const grant = yield* bootstrapCredentials
       .consume(credential)
       .pipe(Effect.mapError(toBootstrapExchangeError));
-    const session = yield* issueUnlessOthersRevokedSince(
+    return yield* issueBrowserSession(
       revocationsAtStart,
-      sessions
-        .issue({
-          method: "browser-session-cookie",
-          subject: grant.subject,
-          scopes: grant.scopes,
-          ...(previousSession?.method === "browser-session-cookie"
-            ? { replaceSessionId: previousSession.sessionId }
-            : {}),
-          client: {
-            ...requestMetadata,
-            ...(grant.label ? { label: grant.label } : {}),
-          },
-        })
-        .pipe(Effect.mapError((cause) => new ServerAuthAuthenticatedSessionIssueError({ cause }))),
+      grant,
+      requestMetadata,
+      previousSession?.method === "browser-session-cookie" ? previousSession.sessionId : undefined,
     );
-    return {
-      response: {
-        authenticated: true,
-        ...authScopeResponse(session.scopes),
-        sessionMethod: session.method,
-        expiresAt: DateTime.toUtc(session.expiresAt),
-      } satisfies AuthBrowserSessionResult,
-      sessionToken: session.token,
-    } satisfies BootstrapExchangeResult;
+  });
+
+  const createLanBrowserSession = Effect.fn("EnvironmentAuth.createLanBrowserSession")(function* (
+    request: HttpServerRequest.HttpServerRequest,
+  ) {
+    if (
+      !lanAutoLogin ||
+      request.headers["cf-ray"] !== undefined ||
+      request.headers["forwarded"] !== undefined ||
+      request.headers["x-forwarded-for"] !== undefined ||
+      !Option.exists(request.peerAddress, isPrivateNetworkHost) ||
+      !Option.exists(
+        requestUrl(request),
+        (url) => request.headers.origin === url.origin && isPrivateNetworkHost(url.hostname),
+      )
+    ) {
+      return yield* new ServerAuthInvalidCredentialError({
+        diagnostic: "LAN automatic sign-in is unavailable for this request.",
+      });
+    }
+    return yield* issueBrowserSession(
+      yield* Ref.get(otherSessionRevocations),
+      { subject: LAN_AUTO_LOGIN_SUBJECT, scopes: AuthStandardClientScopes },
+      deriveAuthClientMetadata({ request }),
+    );
   });
 
   type ResolvedBootstrapGrant = Pick<
@@ -1815,6 +1859,7 @@ export const make = Effect.gen(function* () {
     }),
     getSessionState,
     createBrowserSession,
+    createLanBrowserSession,
     exchangeBootstrapCredentialForAccessToken,
     renewAccessToken,
     createPairingLink,
@@ -1879,6 +1924,9 @@ const revokePairedClientsThePolicyDisallows = Effect.fn(
   const disallowed = new Set<string>();
   if (!remoteAllowed) disallowed.add(LINK_PAIRED_SUBJECTS.link);
   if (!ManagedLimits.allowsConnect(policy)) disallowed.add(LINK_PAIRED_SUBJECTS.connect);
+  if (!ManagedLimits.allowsAuthPolicy(policy, "unsafe-no-auth")) {
+    disallowed.add(LAN_AUTO_LOGIN_SUBJECT);
+  }
   if (disallowed.size === 0) return;
   const sessions = (yield* stores.sessions.listActive()).filter(
     (session) =>
