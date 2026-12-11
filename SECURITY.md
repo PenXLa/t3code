@@ -106,8 +106,8 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - `T3CODE_DEV_AUTH_TOKEN` and dev startup URLs are administrative by design and
   ignored outside development servers.
 - `T3CODE_LAN_AUTO_LOGIN=1` lets same-origin requests from private-network clients start
-  browser sessions. An explicitly trusted proxy can provide the client IP. The operator
-  controls who can reach the listener and how the proxy sets that IP.
+  browser sessions. An explicitly trusted proxy validates the request host and provides
+  the client IP. The operator controls who can reach the listener and proxy.
 - A webhook URL is a credential for one task. Unless the task requires a
   signature, whoever holds the URL can start that task's run, and the request's
   content, within the route's limits, is theirs to choose. It is a finding when

@@ -153,9 +153,10 @@ credential never falls back to the reusable dev credential.
 ### LAN automatic sign-in
 
 An operator can make private-network reachability the admission check for the self-hosted Web app.
-The session endpoint checks the socket peer and the browser origin against the request host. The
-private host check prevents a public DNS name that resolves to a LAN address from authorizing a
-session. Managed policy disallows this mode and revokes its sessions on startup.
+The session endpoint checks the socket peer and the browser origin against the request host. On a
+direct connection the private host check limits DNS rebinding. A trusted proxy owns host validation
+for the requests it forwards, so its configured domain can be used regardless of the suffix.
+Managed policy disallows this mode and revokes its sessions on startup.
 
 A configured proxy must match the socket peer and supply a single client IP. Requiring that IP
 keeps an incomplete proxy configuration from treating the proxy itself as a private client.

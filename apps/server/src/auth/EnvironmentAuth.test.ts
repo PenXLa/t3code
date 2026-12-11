@@ -131,15 +131,16 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
         }).pipe(Effect.provide(layerEnvironmentAuth({ mode: "web", lanAutoLogin: enabled }))),
     );
 
-    it.effect("accepts one private client IP from the configured LAN proxy", () =>
+    it.effect("accepts a custom domain through the trusted LAN proxy", () =>
       Effect.gen(function* () {
         const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
-        const origin = "https://t3.home.arpa";
+        const origin = "https://t3.example.com";
         const proxy = "::ffff:192.168.1.50";
         const client = "192.168.1.23";
         const headers = { "x-forwarded-for": client, "x-forwarded-proto": "https" };
         const deniedRequests = [
           makeLanBrowserSessionRequest(origin, proxy),
+          makeLanBrowserSessionRequest(origin, client),
           makeLanBrowserSessionRequest(origin, "192.168.1.51", headers),
           makeLanBrowserSessionRequest(origin, proxy, {
             ...headers,
@@ -151,7 +152,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
           }),
           makeLanBrowserSessionRequest(origin, proxy, {
             ...headers,
-            origin: "https://other.home.arpa",
+            origin: "https://other.example.com",
           }),
         ];
         for (const request of deniedRequests) {

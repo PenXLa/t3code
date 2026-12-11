@@ -856,10 +856,10 @@ function isBrowserOriginAllowed(
   );
 }
 
-function resolveLanAutoLoginClientIp(
+function resolveLanAutoLoginClient(
   request: HttpServerRequest.HttpServerRequest,
   trustedProxy: string | undefined,
-): string | undefined {
+) {
   if (request.headers["cf-ray"] !== undefined || request.headers.forwarded !== undefined) {
     return undefined;
   }
@@ -869,8 +869,11 @@ function resolveLanAutoLoginClientIp(
     return undefined;
   }
 
-  const clientIp = peer === trustedProxy ? canonicalIpAddress(forwardedFor) : peer;
-  return clientIp !== undefined && isPrivateNetworkHost(clientIp) ? clientIp : undefined;
+  const viaTrustedProxy = peer === trustedProxy;
+  const ipAddress = viaTrustedProxy ? canonicalIpAddress(forwardedFor) : peer;
+  return ipAddress !== undefined && isPrivateNetworkHost(ipAddress)
+    ? { ipAddress, viaTrustedProxy }
+    : undefined;
 }
 
 /** @public */
@@ -1118,14 +1121,16 @@ export const make = Effect.gen(function* () {
   const createLanBrowserSession = Effect.fn("EnvironmentAuth.createLanBrowserSession")(function* (
     request: HttpServerRequest.HttpServerRequest,
   ) {
-    const clientIp = lanAutoLogin
-      ? resolveLanAutoLoginClientIp(request, config.lanAutoLoginTrustedProxy)
+    const client = lanAutoLogin
+      ? resolveLanAutoLoginClient(request, config.lanAutoLoginTrustedProxy)
       : undefined;
     if (
-      clientIp === undefined ||
+      client === undefined ||
       !Option.exists(
         requestUrl(request),
-        (url) => request.headers.origin === url.origin && isPrivateNetworkHost(url.hostname),
+        (url) =>
+          request.headers.origin === url.origin &&
+          (client.viaTrustedProxy || isPrivateNetworkHost(url.hostname)),
       )
     ) {
       return yield* new ServerAuthInvalidCredentialError({
@@ -1135,7 +1140,7 @@ export const make = Effect.gen(function* () {
     return yield* issueBrowserSession(
       yield* Ref.get(otherSessionRevocations),
       { subject: LAN_AUTO_LOGIN_SUBJECT, scopes: AuthStandardClientScopes },
-      { ...deriveAuthClientMetadata({ request }), ipAddress: clientIp },
+      { ...deriveAuthClientMetadata({ request }), ipAddress: client.ipAddress },
     );
   });
 

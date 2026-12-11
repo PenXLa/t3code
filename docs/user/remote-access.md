@@ -58,7 +58,7 @@ T3CODE_LAN_AUTO_LOGIN=1 T3CODE_LAN_AUTO_LOGIN_TRUSTED_PROXY=127.0.0.1 \
   t3 serve --host 127.0.0.1
 ```
 
-Use a private URL for the browser, such as `https://t3.home.arpa`. The proxy needs to preserve the browser's host and scheme, and overwrite `X-Forwarded-For` with the IP of the client that connected to it. For Nginx, add these to the location that proxies T3 Code:
+Use the URL configured in your reverse proxy, including a custom domain. If you use Nginx, set `server_name` to that domain and use a separate `default_server` that rejects unmatched hosts. In the location that proxies T3 Code, preserve the browser's host and scheme and overwrite `X-Forwarded-For` with the IP of the client that connected to the proxy:
 
 ```nginx
 proxy_set_header Host $http_host;
