@@ -3480,7 +3480,6 @@
   "f7ac5250636f5042": "Erwähnungen",
   "1dababaacd5f2de7": "Pull Requests sind für dieses Projekt nicht verfügbar.",
   "0da821c9ea7d44c7": "Keine passenden Pull Requests.",
-  "134dda79db45a126": "ID kopieren",
   "3511278d5dd9baa7": "über dem Tempo",
   "0917c826a5fdee5a": "im Tempo",
   "6cd96f5df77bdddd": "unter dem Tempo",
@@ -8039,12 +8038,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Ziel festgelegt",
-  "50a7302620702fd1": "Feedback wird an OpenAI gesendet...",
-  "56b08973f1be2a25": "Feedback an OpenAI gesendet",
-  "46192a8d0101dc1d": ["Thread-ID: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Feedback konnte nicht an OpenAI gesendet werden",
-  "b194c0c461e28712": ["Feedback an OpenAI gesendet.\n\nThread-ID: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Feedback konnte nicht an OpenAI gesendet werden.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1 Min.",
   "99176868269d7231": "Mehr",
   "d45dc451f6f567a2": "Anordnen",
@@ -10993,8 +10986,6 @@
   "13e193600720c760": "Nebenchat nicht gestartet",
   "41eefa9664feb838": "Eine Nebenfrage stellen",
   "a2d531704cf91055": ["Gib die Frage nach ", ["command"], " ein und sende sie dann."],
-  "52149553c01146a9": ["Starte zuerst einen ", ["provider"], "-Thread"],
-  "bae08e8a0a01c39a": "Sende eine Nachricht, bevor du Feedback gibst.",
   "b5b36c15ab6a86c1": "Die eingereihte Nachricht konnte nicht gespeichert werden.",
   "dda9fdfd76d93cca": ["Läuft seit ", ["elapsed"], " s"],
   "1e9683e8ced34c3f": "Nach oben navigieren",
@@ -11077,7 +11068,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über T3 Code > Diagnose ändern.",
   "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
   "380ac33a4ff9f22e": "Umgebungen werden geladen",
   "5db99c0d6e154509": "Verbindungen auf diesem Gerät werden in den Einstellungen verwaltet.",
@@ -11239,16 +11229,8 @@
   },
   "464403aea87c6189": "Absturzprotokoll nicht verfügbar",
   "7464b878a45eda77": "Aufzeichnungen über Abstürze beim Start werden nur in Store- und TestFlight-Builds gespeichert.",
-  "b769ecfb64585798": "Absturzberichte",
-  "dc7bb245682702c3": "Absturzberichte senden",
-  "e98d7b1583b5057c": [
-    "Wenn die App über ",
-    ["product"],
-    " eine Verbindung zu einem Computer herstellt, sendet sie dem T3 Code-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
-  ],
   "93eb8ae0bf209025": "Absturzprotokoll wird gelesen…",
   "4429ccae147b2b2f": "Füge den Bericht in ein GitHub-Issue ein. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
-  "58df920ec2681250": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das T3-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
   "1dd993097b000338": "Diff konnte nicht angezeigt werden",
   "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
   "6303d25312581389": "Diff erneut laden",
@@ -12335,7 +12317,6 @@
   "4381c94345c4140e": "Keine passenden Befehle.",
   "3a850760ba5ca0fb": "Keine Ergebnisse.",
   "eb14f029220a1981": "Fehler schließen",
-  "faa445c38ffaeb3f": "Feedback-Hinweis schließen",
   "916d94493a523a44": "Bearbeiten der eingereihten Nachricht abbrechen",
   "b2ec7dff2dde1179": "Eingereihte Nachricht wird bearbeitet",
   "3cf5edff32d8b019": "Nutzungslimits ausblenden",
@@ -14177,5 +14158,11 @@
   "8b02d3cdb4d6ac64": "Starte T3 Code dort und verbinde dich neu, um ohne Kopplungscode zu verknüpfen.",
   "c582e63ceef6b938": "Gate-Skript (optional)",
   "88ce790ab2ad728f": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet.",
-  "b751a2090c6d9411": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet."
+  "b751a2090c6d9411": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet.",
+  "77671d055717828f": "Diesen Bericht auf dem Host speichern?",
+  "e440007ffa345a9a": "Genehmigte Berichte bleiben in der lokalen Datenbank der Umgebung.",
+  "15d31e578fdeeda8": "Lokal speichern",
+  "c28ca8b282ae2b58": "Lokal gespeichert",
+  "c5c13484879dc7ab": "Diesen Bericht auf dem Host speichern?",
+  "1dfc4821257bbd27": "Genehmigte Berichte bleiben in der lokalen Datenbank der Umgebung."
 }

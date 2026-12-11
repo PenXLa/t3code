@@ -3475,7 +3475,6 @@
   "f7ac5250636f5042": "Omnämnanden",
   "1dababaacd5f2de7": "Pull requests är inte tillgängliga för det här projektet.",
   "0da821c9ea7d44c7": "Inga matchande pull requests.",
-  "134dda79db45a126": "Kopiera ID",
   "3511278d5dd9baa7": "före takten",
   "0917c826a5fdee5a": "i takt",
   "6cd96f5df77bdddd": "under takten",
@@ -7963,12 +7962,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Mål satt",
-  "50a7302620702fd1": "Skickar feedback till OpenAI...",
-  "56b08973f1be2a25": "Feedback skickad till OpenAI",
-  "46192a8d0101dc1d": ["Tråd-ID: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Kunde inte skicka feedback till OpenAI",
-  "b194c0c461e28712": ["Feedback skickad till OpenAI.\n\nTråd-ID: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Kunde inte skicka feedback till OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1 min",
   "99176868269d7231": "Mer",
   "d45dc451f6f567a2": "Ordna",
@@ -10885,8 +10878,6 @@
   "13e193600720c760": "Sidochatten startades inte",
   "41eefa9664feb838": "Ställ en sidofråga",
   "a2d531704cf91055": ["Skriv frågan efter ", ["command"], " och skicka den sedan."],
-  "52149553c01146a9": ["Starta en ", ["provider"], "-tråd först"],
-  "bae08e8a0a01c39a": "Skicka ett meddelande innan du skickar feedback.",
   "b5b36c15ab6a86c1": "Kunde inte spara det köade meddelandet.",
   "dda9fdfd76d93cca": ["Har körts i ", ["elapsed"], " s"],
   "1e9683e8ced34c3f": "Navigera uppåt",
@@ -10969,7 +10960,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
   "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
   "380ac33a4ff9f22e": "Läser in miljöer",
   "5db99c0d6e154509": "Anslutningar på den här enheten hanteras i Inställningar.",
@@ -11128,16 +11118,8 @@
   },
   "464403aea87c6189": "Kraschloggen är inte tillgänglig",
   "7464b878a45eda77": "Poster om krascher vid start sparas bara i App Store- och TestFlight-versioner.",
-  "b769ecfb64585798": "Kraschrapporter",
-  "dc7bb245682702c3": "Skicka kraschrapporter",
-  "e98d7b1583b5057c": [
-    "När appen ansluter till en dator via ",
-    ["product"],
-    " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
-  ],
   "93eb8ae0bf209025": "Läser kraschloggen…",
   "4429ccae147b2b2f": "Klistra in rapporten i ett GitHub-ärende. Den innehåller appversionen, JavaScript-felmeddelandet och komponentstacken. Felmeddelanden kan citera värden från appen, så läs igenom den innan du delar den.",
-  "58df920ec2681250": "När appen kraschar eller stöter på ett fel skickas felmeddelandet, stackspårningen, appversionen samt enhetsmodell och OS-version till T3 Code-teamet. Varje start skickar också starttider. Rapporterna har ett slumpmässigt id för den här installationen.",
   "1dd993097b000338": "Kunde inte visa diffen",
   "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
   "6303d25312581389": "Försök med diffen igen",
@@ -12210,7 +12192,6 @@
   "4381c94345c4140e": "Inga matchande kommandon.",
   "3a850760ba5ca0fb": "Inga resultat.",
   "eb14f029220a1981": "Stäng fel",
-  "faa445c38ffaeb3f": "Stäng feedbackmeddelandet",
   "916d94493a523a44": "Avbryt redigering av köat meddelande",
   "b2ec7dff2dde1179": "Redigerar köat meddelande",
   "3cf5edff32d8b019": "Stäng användningsgränser",
@@ -13981,5 +13962,11 @@
   "8b02d3cdb4d6ac64": "Starta T3 Code där och återanslut sedan för att länka utan parkopplingskod.",
   "c582e63ceef6b938": "Kontrollskript (valfritt)",
   "88ce790ab2ad728f": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
-  "b751a2090c6d9411": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0."
+  "b751a2090c6d9411": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
+  "77671d055717828f": "Spara rapporten på värddatorn?",
+  "e440007ffa345a9a": "Godkända rapporter sparas i miljöns lokala databas.",
+  "15d31e578fdeeda8": "Spara lokalt",
+  "c28ca8b282ae2b58": "Sparad lokalt",
+  "c5c13484879dc7ab": "Spara rapporten på värddatorn?",
+  "1dfc4821257bbd27": "Godkända rapporter sparas i miljöns lokala databas."
 }

@@ -3616,7 +3616,6 @@
   "f7ac5250636f5042": "Wzmianki",
   "1dababaacd5f2de7": "Pull requesty są niedostępne dla tego projektu.",
   "0da821c9ea7d44c7": "Brak pasujących pull requestów.",
-  "134dda79db45a126": "Kopiuj ID",
   "3511278d5dd9baa7": "powyżej tempa",
   "0917c826a5fdee5a": "w tempie",
   "6cd96f5df77bdddd": "poniżej tempa",
@@ -8761,16 +8760,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Cel ustawiony",
-  "50a7302620702fd1": "Wysyłanie informacji zwrotnej do OpenAI...",
-  "56b08973f1be2a25": "Informacja zwrotna wysłana do OpenAI",
-  "46192a8d0101dc1d": ["Identyfikator wątku: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Nie udało się wysłać informacji zwrotnej do OpenAI",
-  "b194c0c461e28712": [
-    "Informacja zwrotna wysłana do OpenAI.\n\nIdentyfikator wątku: `",
-    ["feedbackId"],
-    "`"
-  ],
-  "a1dbcb6bfbe48af8": ["Nie udało się wysłać informacji zwrotnej do OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1 min",
   "99176868269d7231": "Więcej",
   "d45dc451f6f567a2": "Uporządkuj",
@@ -11931,8 +11920,6 @@
   "13e193600720c760": "Czat boczny nie został rozpoczęty",
   "41eefa9664feb838": "Zadaj pytanie boczne",
   "a2d531704cf91055": ["Wpisz pytanie po ", ["command"], ", a następnie wyślij je."],
-  "52149553c01146a9": ["Najpierw uruchom wątek ", ["provider"]],
-  "bae08e8a0a01c39a": "Wyślij wiadomość przed przesłaniem informacji zwrotnej.",
   "b5b36c15ab6a86c1": "Nie udało się zapisać wiadomości w kolejce.",
   "dda9fdfd76d93cca": ["Działa od ", ["elapsed"], "s"],
   "1e9683e8ced34c3f": "Przejdź w górę",
@@ -12015,7 +12002,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Pomaga zespołowi T3 Code naprawiać problemy z połączeniami. Ślady zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O T3 Code > Diagnostyka.",
   "303f9e0e53a6ce33": ["Akcje dla ", ["environment"]],
   "380ac33a4ff9f22e": "Wczytywanie środowisk",
   "5db99c0d6e154509": "Połączenia na tym urządzeniu są zarządzane w Ustawieniach.",
@@ -12177,16 +12163,8 @@
   },
   "464403aea87c6189": "Dziennik awarii niedostępny",
   "7464b878a45eda77": "Zapisy awarii przy uruchamianiu są przechowywane tylko w wersjach ze sklepu i TestFlight.",
-  "b769ecfb64585798": "Raporty awarii",
-  "dc7bb245682702c3": "Wysyłaj raporty awarii",
-  "e98d7b1583b5057c": [
-    "Gdy aplikacja łączy się z komputerem przez ",
-    ["product"],
-    ", wysyła zespołowi T3 Code czas trwania każdego kroku, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji. Ślady nigdy nie zawierają Twoich wątków, promptów ani kodu."
-  ],
   "93eb8ae0bf209025": "Odczytywanie dziennika awarii…",
   "4429ccae147b2b2f": "Wklej raport do zgłoszenia na GitHubie. Zawiera wersję aplikacji, komunikat błędu JavaScript i stos komponentów. Komunikaty błędów mogą cytować wartości z aplikacji, więc przeczytaj go przed udostępnieniem.",
-  "58df920ec2681250": "Gdy aplikacja ulega awarii albo napotyka błąd, wysyła komunikat błędu, ślad stosu, wersję aplikacji oraz model urządzenia i wersję systemu operacyjnego do zespołu T3 Code. Każde uruchomienie wysyła też czasy startu. Raporty zawierają losowy identyfikator tej instalacji.",
   "1dd993097b000338": "Nie udało się wyświetlić diffu",
   "9f5803fbf9c4c9f2": "Spróbuj ponownie wczytać widok diffu.",
   "6303d25312581389": "Ponów diff",
@@ -13314,7 +13292,6 @@
   "4381c94345c4140e": "Brak pasujących poleceń.",
   "3a850760ba5ca0fb": "Brak wyników.",
   "eb14f029220a1981": "Odrzuć błąd",
-  "faa445c38ffaeb3f": "Odrzuć powiadomienie o feedbacku",
   "916d94493a523a44": "Anuluj edytowanie wiadomości w kolejce",
   "b2ec7dff2dde1179": "Edytowanie wiadomości w kolejce",
   "3cf5edff32d8b019": "Odrzuć limity użycia",
@@ -15231,5 +15208,11 @@
   "8b02d3cdb4d6ac64": "Uruchom tam T3 Code, a następnie połącz się ponownie, aby połączyć bez kodu parowania.",
   "c582e63ceef6b938": "Skrypt warunku (opcjonalnie)",
   "88ce790ab2ad728f": "Uruchamia się przed każdym zaplanowanym uruchomieniem. Agent startuje tylko, gdy skrypt zakończy się kodem 0.",
-  "b751a2090c6d9411": "Uruchamia się przed każdym zaplanowanym uruchomieniem. Agent startuje tylko, gdy skrypt zakończy się kodem 0."
+  "b751a2090c6d9411": "Uruchamia się przed każdym zaplanowanym uruchomieniem. Agent startuje tylko, gdy skrypt zakończy się kodem 0.",
+  "77671d055717828f": "Zapisać ten raport na hoście?",
+  "e440007ffa345a9a": "Zatwierdzone raporty pozostają w lokalnej bazie danych środowiska.",
+  "15d31e578fdeeda8": "Zapisz lokalnie",
+  "c28ca8b282ae2b58": "Zapisano lokalnie",
+  "c5c13484879dc7ab": "Zapisać ten raport na hoście?",
+  "1dfc4821257bbd27": "Zatwierdzone raporty pozostają w lokalnej bazie danych środowiska."
 }

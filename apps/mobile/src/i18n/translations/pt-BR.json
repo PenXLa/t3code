@@ -3499,7 +3499,6 @@
   "f7ac5250636f5042": "Menções",
   "1dababaacd5f2de7": "Os pull requests não estão disponíveis para este projeto.",
   "0da821c9ea7d44c7": "Nenhum pull request correspondente.",
-  "134dda79db45a126": "Copiar ID",
   "3511278d5dd9baa7": "acima do ritmo",
   "0917c826a5fdee5a": "no ritmo",
   "6cd96f5df77bdddd": "abaixo do ritmo",
@@ -8020,12 +8019,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Objetivo definido",
-  "50a7302620702fd1": "Enviando feedback para a OpenAI...",
-  "56b08973f1be2a25": "Feedback enviado para a OpenAI",
-  "46192a8d0101dc1d": ["ID da thread: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Não foi possível enviar o feedback para a OpenAI",
-  "b194c0c461e28712": ["Feedback enviado para a OpenAI.\n\nID da thread: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Não foi possível enviar o feedback para a OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1min",
   "99176868269d7231": "Mais",
   "d45dc451f6f567a2": "Organizar",
@@ -10950,8 +10943,6 @@
   "13e193600720c760": "Chat paralelo não iniciado",
   "41eefa9664feb838": "Fazer uma pergunta paralela",
   "a2d531704cf91055": ["Digite a pergunta depois de ", ["command"], " e envie."],
-  "52149553c01146a9": ["Inicie uma thread do ", ["provider"], " primeiro"],
-  "bae08e8a0a01c39a": "Envie uma mensagem antes de enviar feedback.",
   "b5b36c15ab6a86c1": "Falha ao salvar a mensagem da fila.",
   "dda9fdfd76d93cca": ["Em execução há ", ["elapsed"], " s"],
   "1e9683e8ced34c3f": "Navegar para cima",
@@ -11034,7 +11025,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
   "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
   "380ac33a4ff9f22e": "Carregando ambientes",
   "5db99c0d6e154509": "As conexões deste dispositivo são gerenciadas em Configurações.",
@@ -11196,16 +11186,8 @@
   },
   "464403aea87c6189": "Log de falhas indisponível",
   "7464b878a45eda77": "Os registros de falhas na inicialização só são mantidos nas builds da loja e do TestFlight.",
-  "b769ecfb64585798": "Relatórios de falhas",
-  "dc7bb245682702c3": "Enviar relatórios de falhas",
-  "e98d7b1583b5057c": [
-    "Quando o app se conecta a um computador pelo ",
-    ["product"],
-    ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
-  ],
   "93eb8ae0bf209025": "Lendo log de falhas…",
   "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
-  "58df920ec2681250": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do T3 Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
   "1dd993097b000338": "Não foi possível exibir o diff",
   "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
   "6303d25312581389": "Tentar o diff novamente",
@@ -12293,7 +12275,6 @@
   "4381c94345c4140e": "Nenhum comando correspondente.",
   "3a850760ba5ca0fb": "Nenhum resultado.",
   "eb14f029220a1981": "Dispensar erro",
-  "faa445c38ffaeb3f": "Dispensar aviso de feedback",
   "916d94493a523a44": "Cancelar a edição da mensagem na fila",
   "b2ec7dff2dde1179": "Editando mensagem da fila",
   "3cf5edff32d8b019": "Dispensar limites de uso",
@@ -14123,5 +14104,11 @@
   "8b02d3cdb4d6ac64": "Inicie o T3 Code lá e reconecte para vincular sem um código de pareamento.",
   "c582e63ceef6b938": "Script de verificação (opcional)",
   "88ce790ab2ad728f": "Executa antes de cada execução agendada. O agente só começa se o script terminar com 0.",
-  "b751a2090c6d9411": "Executa antes de cada execução agendada. O agente só começa se o script terminar com 0."
+  "b751a2090c6d9411": "Executa antes de cada execução agendada. O agente só começa se o script terminar com 0.",
+  "77671d055717828f": "Salvar este relatório no computador anfitrião?",
+  "e440007ffa345a9a": "Os relatórios aprovados ficam no banco de dados local do ambiente.",
+  "15d31e578fdeeda8": "Salvar localmente",
+  "c28ca8b282ae2b58": "Salvo localmente",
+  "c5c13484879dc7ab": "Salvar este relatório no computador anfitrião?",
+  "1dfc4821257bbd27": "Os relatórios aprovados ficam no banco de dados local do ambiente."
 }

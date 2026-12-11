@@ -64,3 +64,33 @@ export const ToolFailures = Context.Reference<ReturnType<typeof makeToolFailures
 );
 
 export const layer = Layer.sync(ToolFailures, makeToolFailures);
+
+export function resultFailureCode(
+  result:
+    | { readonly isError?: boolean | undefined; readonly structuredContent?: unknown }
+    | undefined,
+  declared?: string,
+): string | undefined {
+  const closed = (code: unknown, fallback: string) =>
+    typeof code === "string" && ERROR_CODE_SHAPE.test(code) ? code : fallback;
+  if (result === undefined) return closed(declared, "exception");
+  const content =
+    typeof result.structuredContent === "object" && result.structuredContent !== null
+      ? result.structuredContent
+      : {};
+  const taggedError =
+    "error" in content &&
+    typeof content.error === "object" &&
+    content.error !== null &&
+    "_tag" in content.error
+      ? content.error._tag
+      : undefined;
+  const code =
+    ("code" in content && typeof content.code === "string" ? content.code : declared) ??
+    taggedError;
+  return result.isError === true || ("_tag" in content && code !== undefined)
+    ? closed(code, "unknown")
+    : undefined;
+}
+
+const ERROR_CODE_SHAPE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;

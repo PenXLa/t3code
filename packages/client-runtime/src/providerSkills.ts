@@ -145,7 +145,11 @@ export function resolveProviderSlashCommandsForCwd(
   provider: ServerProvider,
   cwd: string | null | undefined,
 ): ServerProvider["slashCommands"] {
-  return resolveProviderWorkspaceSnapshot(provider, cwd)?.slashCommands ?? provider.slashCommands;
+  const commands =
+    resolveProviderWorkspaceSnapshot(provider, cwd)?.slashCommands ?? provider.slashCommands;
+  return provider.driver === "codex"
+    ? commands.filter((command) => command.name !== "feedback")
+    : commands;
 }
 
 /** A project's own provider config can add models that only its workspace snapshot lists. */

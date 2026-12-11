@@ -366,7 +366,7 @@ function FeedbackRequestCard(props: {
         icon={
           display.kind === "pending-elsewhere"
             ? "lock"
-            : display.outcome === "sent"
+            : display.outcome !== "not-sent"
               ? "checkmark"
               : "minus"
         }
@@ -428,13 +428,19 @@ function PendingFeedbackRequest(props: {
     <Card>
       <View layout={{ gap: 4 }}>
         <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
-          {m(msg("Send this report to the T3 team?"))}
+          {m(
+            props.item.preview.localOnly
+              ? msg("Save this report on the host?")
+              : msg("Send this report to the T3 team?"),
+          )}
         </Text>
         <RequestNote>
           {m(
-            msg(
-              "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
-            ),
+            props.item.preview.localOnly
+              ? msg("Approved reports stay in the environment's local database.")
+              : msg(
+                  "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
+                ),
           )}
         </RequestNote>
       </View>
@@ -462,7 +468,7 @@ function PendingFeedbackRequest(props: {
         </RequestNote>
       ) : null}
       <Button
-        label={m(msg("Send"))}
+        label={m(props.item.preview.localOnly ? msg("Save locally") : msg("Send"))}
         tone="primary"
         fullWidth
         disabled={disabled}

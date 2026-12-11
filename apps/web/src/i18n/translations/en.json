@@ -3535,12 +3535,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Goal set",
-  "50a7302620702fd1": "Sending feedback to OpenAI...",
-  "56b08973f1be2a25": "Feedback sent to OpenAI",
-  "46192a8d0101dc1d": ["Thread ID: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Could not send feedback to OpenAI",
-  "b194c0c461e28712": ["Feedback sent to OpenAI.\n\nThread ID: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Could not send feedback to OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "An error occurred.",
   "7c3356f5c9b20257": "<1m",
   "be0b1613de92e6ea": [["count"], "m"],
@@ -6484,7 +6478,6 @@
   "4cf9f622f256004d": "Workspace folder missing",
   "4a57287a5c4bd4c6": "Preparing machine",
   "0d6d366bbbfd7ebe": "Rewinding conversation",
-  "5fe8a6634a3529f6": "Sending feedback",
   "67a503b54c93e830": "Messages loading",
   "1d71de619ed453a1": "Preparing worktree",
   "14e47f82040ceff1": "Clipboard API is unavailable while copying command.",
@@ -9013,7 +9006,6 @@
   "8911e168161fd65e": "Desktop WSL state is unavailable.",
   "540fd44cfe628730": "Failed to load WSL state.",
   "857a246a038cdef7": "The project did not appear in the desktop app.",
-  "408c27891222a45e": [["organization"], " turned off product usage data."],
   "004b2b37fbbf025e": ["Managed by ", ["organization"], "."],
   "32fc030f2962f0cf": "Connect to this server to check releases.",
   "14cba9a2080ebbc9": "This server does not support registry lookups. Update it before switching tracks.",
@@ -9437,11 +9429,6 @@
   "c073826b4a985c97": "No matching command.",
   "4d6e99a8f2d89906": "Open provider settings",
   "4a2910e1cc245da8": "No provider available",
-  "bfe31dadc9126bc6": "Clipboard API is unavailable while copying Codex feedback thread ID.",
-  "d76cb55304e8b30c": "Failed to copy Codex feedback thread ID to the clipboard.",
-  "868c5460ca1ae356": "Could not copy thread ID",
-  "134dda79db45a126": "Copy ID",
-  "faa445c38ffaeb3f": "Dismiss feedback notice",
   "aca49af80df5d1da": ["Permissions: ", ["mode"], ". ", ["description"]],
   "a780c1b51c861343": ["Permissions: ", ["mode"]],
   "77a5a402f217da4b": "Permissions",
@@ -11288,8 +11275,6 @@
   "7c4076aaba473d60": "Multiple models need a new thread in a Git project. Each gets its own worktree.",
   "84c79b5ed7054100": "Queued message not updated",
   "e18c29458a24c692": "A queued message can't move to a side chat. Remove /side or /btw to save it.",
-  "592397da9be96acd": "Start a Codex thread first",
-  "bae08e8a0a01c39a": "Send a message before you submit feedback.",
   "7d90f8c7db46c3e9": "Choose a project first",
   "b9d6cc05ed639b3c": "This draft no longer points to an available project.",
   "6526628c1a28d2a6": "Draft changed while preparing this message. Review it and send again.",
@@ -12991,26 +12976,6 @@
   ],
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
-  "b089e0792d542bed": [
-    "T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "See the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Turn on",
   "867aad9fa51d58df": "Set up all",
   "d45aa3e45e1f98e3": [
@@ -17239,8 +17204,6 @@
   "30744965b7824336": "Off",
   "67b629d0f2dcabdb": "When I ask",
   "7649181bd2173f19": "Automatic",
-  "a0027242afc82925": "Agents send no feedback to the T3 team.",
-  "a5660eb857f3a3e2": "When you ask, agents show you a short report about T3 Code and send it to the T3 team if you approve.",
   "f3bab99c3035d8e4": "Agents also report T3 Code problems they hit on their own, such as a T3 tool that failed.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
@@ -18938,8 +18901,6 @@
   ],
   "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
   "4caaafb5bd6e5556": "Legal",
-  "3f03f3e80b3c8c28": "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
-  "839480a750be0623": ["How we handle your data. ", ["telemetryOff"]],
   "54519fa37a8ba2b2": "Notices for dependencies, assets, and optional tools used by T3 Code.",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
@@ -19931,57 +19892,7 @@
   "a899361f5deb3476": "Any local files",
   "8c92f29a2b29adb5": "Uncommitted changes",
   "deb572d6e83f3818": "Edited tracked files",
-  "d359c0e820b71a1f": "Traces endpoint",
-  "e3c9ceb7fbf1f7e7": "Metrics endpoint",
-  "92331a279d905231": "Logs endpoint",
-  "a6fb4a7a5e002875": "Set by environment",
-  "f0381bc9a7b934d9": "Set by desktop",
-  "af08214326726066": "Off",
-  "c27287920a7628e6": ["Connected · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Rejected · HTTP ", ["status"]],
-  "1471c1a627424816": "Timed out",
-  "ae8232a856c7a755": "OpenTelemetry export",
-  "56658a30ce5e5c0a": "Choose one environment to configure its telemetry exports.",
-  "94c6908fba9b107a": "Saved. Restart the server to apply.",
-  "9025be40db4cc87f": [
-    "This connection lacks permission to change settings on ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Enter an HTTP or HTTPS endpoint, or leave empty to disable export.",
-  "87fb0a5eaba4f3c3": ["Running: ", ["url"]],
-  "e5de18ea241cee1e": "Running: Disabled",
-  "6d0831556a517821": "Send traces, metrics, and logs to an OTLP HTTP receiver. Restart the server to apply. Environment variables override these settings.",
   "f7c3ae7a79ede728": "Test",
-  "32714b603fb8d007": [
-    "Running: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " from",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Running: Disabled from",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
   "97585565390197f6": "Discard",
   "9d751177d2dfe094": "Connect",
   "1be0173cb31a7f78": "Use it",
@@ -20900,8 +20811,6 @@
   "85f5f7c3376675f8": "Welcome page",
   "52cc0414cbdbfbcf": "onboarding setup first run getting started agents import projects",
   "c3bdc69d53bbc007": "Privacy policy",
-  "0c46d104588a93ed": "telemetry analytics usage data tracking legal opt out",
-  "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
   "ed563ada609c0b4a": "logs traces processes resource history failures spans cpu memory",
   "6d39b0ef101b8992": "report bug problem t3 team send feedback agents tools automatic when i ask",
   "5201b8c26ff58c79": "keyboard shortcuts hotkeys commands bindings json",
@@ -23002,5 +22911,11 @@
   "906ff163a619191c": "Use a pairing code instead",
   "fd57ce952a2aa416": "optional",
   "22061727f95c9104": "Gate script",
-  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0."
+  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0.",
+  "c28ca8b282ae2b58": "Saved locally",
+  "c5c13484879dc7ab": "Save this report on the host?",
+  "1dfc4821257bbd27": "Approved reports stay in the environment's local database.",
+  "5a692b144689eae4": "Save locally",
+  "a089aab1b67b8b24": "Agent feedback is turned off.",
+  "8a46182bdac14037": "When you ask, agents show you a short report about T3 Code for approval."
 }

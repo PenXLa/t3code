@@ -11,10 +11,14 @@ export type FeedbackRequestDisplay =
   | { readonly kind: "pending" }
   /** Inherited by a fork: only the thread that asked can answer it. */
   | { readonly kind: "pending-elsewhere"; readonly label: string }
-  | { readonly kind: "answered"; readonly outcome: "sent" | "not-sent"; readonly label: string };
+  | {
+      readonly kind: "answered";
+      readonly outcome: "sent" | "saved" | "not-sent";
+      readonly label: string;
+    };
 
 export function feedbackRequestDisplay(
-  item: Pick<FeedbackRequestItem, "feedbackStatus">,
+  item: Pick<FeedbackRequestItem, "feedbackStatus" | "preview">,
   visibility: "local" | "inherited" | "synthetic",
   resolve: M = mFallback,
 ): FeedbackRequestDisplay {
@@ -28,6 +32,9 @@ export function feedbackRequestDisplay(
     case "declined":
       return { kind: "answered", outcome: "not-sent", label: resolve(msg("Not sent")) };
     case "cancelled":
+      if (item.preview.savedLocally === true) {
+        return { kind: "answered", outcome: "saved", label: resolve(msg("Saved locally")) };
+      }
       return {
         kind: "answered",
         outcome: "not-sent",

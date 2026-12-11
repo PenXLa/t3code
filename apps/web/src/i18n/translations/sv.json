@@ -3591,12 +3591,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Mål satt",
-  "50a7302620702fd1": "Skickar feedback till OpenAI...",
-  "56b08973f1be2a25": "Feedback skickad till OpenAI",
-  "46192a8d0101dc1d": ["Tråd-ID: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Kunde inte skicka feedback till OpenAI",
-  "b194c0c461e28712": ["Feedback skickad till OpenAI.\n\nTråd-ID: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Kunde inte skicka feedback till OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "Ett fel uppstod.",
   "7c3356f5c9b20257": "<1 min",
   "be0b1613de92e6ea": [["count"], " min"],
@@ -6557,7 +6551,6 @@
   "4cf9f622f256004d": "Arbetsmappen saknas",
   "4a57287a5c4bd4c6": "Förbereder dator",
   "0d6d366bbbfd7ebe": "Spolar tillbaka konversationen",
-  "5fe8a6634a3529f6": "Skickar feedback",
   "67a503b54c93e830": "Meddelanden läses in",
   "1d71de619ed453a1": "Förbereder worktree",
   "14e47f82040ceff1": "Urklipps-API:t är inte tillgängligt vid kopiering av kommandot.",
@@ -9112,7 +9105,6 @@
   "8911e168161fd65e": "Skrivbordsappens WSL-status är inte tillgänglig.",
   "540fd44cfe628730": "Det gick inte att läsa in WSL-statusen.",
   "857a246a038cdef7": "Projektet visades inte i skrivbordsappen.",
-  "408c27891222a45e": [["organization"], " har stängt av produktanvändningsdata."],
   "004b2b37fbbf025e": ["Hanteras av ", ["organization"], "."],
   "32fc030f2962f0cf": "Anslut till den här servern för att söka efter versioner.",
   "14cba9a2080ebbc9": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
@@ -9536,11 +9528,6 @@
   "c073826b4a985c97": "Inget matchande kommando.",
   "4d6e99a8f2d89906": "Öppna leverantörsinställningar",
   "4a2910e1cc245da8": "Ingen leverantör tillgänglig",
-  "bfe31dadc9126bc6": "Urklipps-API:t är inte tillgängligt vid kopiering av tråd-ID:t för Codex-feedback.",
-  "d76cb55304e8b30c": "Kunde inte kopiera tråd-ID:t för Codex-feedback till urklipp.",
-  "868c5460ca1ae356": "Kunde inte kopiera tråd-ID",
-  "134dda79db45a126": "Kopiera ID",
-  "faa445c38ffaeb3f": "Stäng feedbackmeddelandet",
   "aca49af80df5d1da": ["Behörigheter: ", ["mode"], ". ", ["description"]],
   "a780c1b51c861343": ["Behörigheter: ", ["mode"]],
   "77a5a402f217da4b": "Behörigheter",
@@ -11419,8 +11406,6 @@
   "7c4076aaba473d60": "Flera modeller kräver en ny tråd i ett Git-projekt. Var och en får sin egen worktree.",
   "84c79b5ed7054100": "Det köade meddelandet uppdaterades inte",
   "e18c29458a24c692": "Ett köat meddelande kan inte flyttas till en sidochatt. Ta bort /side eller /btw för att spara det.",
-  "592397da9be96acd": "Starta en Codex-tråd först",
-  "bae08e8a0a01c39a": "Skicka ett meddelande innan du skickar feedback.",
   "7d90f8c7db46c3e9": "Välj ett projekt först",
   "b9d6cc05ed639b3c": "Det här utkastet pekar inte längre på ett tillgängligt projekt.",
   "6526628c1a28d2a6": "Utkastet ändrades medan meddelandet förbereddes. Granska det och skicka igen.",
@@ -13142,26 +13127,6 @@
   ],
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
-  "b089e0792d542bed": [
-    "T3 Code samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivera",
   "867aad9fa51d58df": "Konfigurera alla",
   "d45aa3e45e1f98e3": [
@@ -17350,8 +17315,6 @@
   "30744965b7824336": "Av",
   "67b629d0f2dcabdb": "När jag ber om det",
   "7649181bd2173f19": "Automatisk",
-  "a0027242afc82925": "Agenter skickar ingen återkoppling till T3-teamet.",
-  "a5660eb857f3a3e2": "När du ber om det visar agenter en kort rapport om T3 Code och skickar den till T3-teamet om du godkänner den.",
   "f3bab99c3035d8e4": "Agenter rapporterar även problem med T3 Code som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
@@ -19052,8 +19015,6 @@
   ],
   "f21837892a7c1322": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "4caaafb5bd6e5556": "Juridiskt",
-  "3f03f3e80b3c8c28": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T3 Code samlar in.",
-  "839480a750be0623": ["Hur vi hanterar dina data. ", ["telemetryOff"]],
   "54519fa37a8ba2b2": "Meddelanden för beroenden, resurser och valfria verktyg som T3 Code använder.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stable",
@@ -20052,57 +20013,7 @@
   "a899361f5deb3476": "Alla lokala filer",
   "8c92f29a2b29adb5": "Ej committade ändringar",
   "deb572d6e83f3818": "Redigerade spårade filer",
-  "d359c0e820b71a1f": "Slutpunkt för spårningar",
-  "e3c9ceb7fbf1f7e7": "Slutpunkt för mätvärden",
-  "92331a279d905231": "Slutpunkt för loggar",
-  "a6fb4a7a5e002875": "Angiven av miljön",
-  "f0381bc9a7b934d9": "Angiven av skrivbordsappen",
-  "af08214326726066": "Av",
-  "c27287920a7628e6": ["Ansluten · ", ["ms"], " ms"],
-  "a93110dedc086b1c": ["Avvisad · HTTP ", ["status"]],
-  "1471c1a627424816": "Tidsgränsen överskreds",
-  "ae8232a856c7a755": "OpenTelemetry-export",
-  "56658a30ce5e5c0a": "Välj en miljö för att konfigurera dess telemetriexport.",
-  "94c6908fba9b107a": "Sparat. Starta om servern för att tillämpa.",
-  "9025be40db4cc87f": [
-    "Den här anslutningen saknar behörighet att ändra inställningar på ",
-    ["environment"],
-    "."
-  ],
-  "cf24fc99165c6b36": "Ange en HTTP- eller HTTPS-slutpunkt, eller lämna tomt för att inaktivera export.",
-  "87fb0a5eaba4f3c3": ["Körs: ", ["url"]],
-  "e5de18ea241cee1e": "Körning: inaktiverad",
-  "6d0831556a517821": "Skicka spårningar, mätvärden och loggar till en OTLP HTTP-mottagare. Starta om servern för att tillämpa. Miljövariabler åsidosätter de här inställningarna.",
   "f7c3ae7a79ede728": "Testa",
-  "32714b603fb8d007": [
-    "Körs: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " från",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    }
-  ],
-  "8fb3727695864f33": [
-    "Körning: inaktiverad från",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
   "97585565390197f6": "Kasta",
   "9d751177d2dfe094": "Anslut",
   "1be0173cb31a7f78": "Använd den",
@@ -21050,8 +20961,6 @@
   "85f5f7c3376675f8": "Välkomstsida",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
   "c3bdc69d53bbc007": "Integritetspolicy",
-  "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
-  "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
   "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
   "6d39b0ef101b8992": "rapport bugg problem t3 team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
   "5201b8c26ff58c79": "kortkommandon snabbtangenter kommandon tangentbindningar json",
@@ -23143,5 +23052,11 @@
   "906ff163a619191c": "Använd en parkopplingskod i stället",
   "fd57ce952a2aa416": "valfritt",
   "22061727f95c9104": "Kontrollskript",
-  "b751a2090c6d9411": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0."
+  "b751a2090c6d9411": "Körs före varje schemalagd körning. Agenten startar bara om skriptet avslutas med 0.",
+  "c28ca8b282ae2b58": "Sparad lokalt",
+  "c5c13484879dc7ab": "Spara rapporten på värddatorn?",
+  "1dfc4821257bbd27": "Godkända rapporter sparas i miljöns lokala databas.",
+  "5a692b144689eae4": "Spara lokalt",
+  "a089aab1b67b8b24": "Agentfeedback är avstängd.",
+  "8a46182bdac14037": "När du ber om det visar agenterna en kort rapport om T3 Code som du kan godkänna."
 }

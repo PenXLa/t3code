@@ -31,8 +31,10 @@ export const AgentFeedbackTrace = Schema.Struct({
 });
 export type AgentFeedbackTrace = typeof AgentFeedbackTrace.Type;
 
-/** Exactly what a requested report sends once the user approves it, already scrubbed. */
+/** A scrubbed preview of a requested feedback report. */
 export const AgentFeedbackPreview = Schema.Struct({
+  localOnly: Schema.optionalKey(Schema.Literal(true)),
+  savedLocally: Schema.optionalKey(Schema.Literal(true)),
   kind: AgentFeedbackKind,
   subject: Schema.String,
   expected: Schema.String,

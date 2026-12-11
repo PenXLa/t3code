@@ -49,7 +49,7 @@ export function FeedbackRequestCard(props: {
   const icon: AppSymbolName =
     display.kind === "pending-elsewhere"
       ? LOCK_SYMBOL
-      : display.outcome === "sent"
+      : display.outcome !== "not-sent"
         ? "checkmark"
         : "minus";
   return (
@@ -118,10 +118,18 @@ function PendingFeedbackRequest(props: {
     <View className="mb-3 gap-3 rounded-[20px] border border-border bg-card-alt p-4">
       <View className="gap-1">
         <Text className="font-t3-bold text-base text-foreground">
-          <T>Send this report to the T3 team?</T>
+          {props.item.preview.localOnly ? (
+            <T>Save this report on the host?</T>
+          ) : (
+            <T>Send this report to the T3 team?</T>
+          )}
         </Text>
         <Text className="font-sans text-xs text-foreground-muted">
-          <T>This is everything that leaves your machine. Nothing is sent unless you tap Send.</T>
+          {props.item.preview.localOnly ? (
+            <T>Approved reports stay in the environment's local database.</T>
+          ) : (
+            <T>This is everything that leaves your machine. Nothing is sent unless you tap Send.</T>
+          )}
         </Text>
       </View>
       {props.item.conversationTrace !== undefined ? (
@@ -153,7 +161,7 @@ function PendingFeedbackRequest(props: {
         </Text>
       ) : null}
       <Button
-        label={gt`Send`}
+        label={props.item.preview.localOnly ? gt`Save locally` : gt`Send`}
         tone="primary"
         fullWidth
         disabled={submitting || !canAnswer}

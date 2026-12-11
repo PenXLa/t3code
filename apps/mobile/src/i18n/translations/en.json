@@ -3446,7 +3446,6 @@
   "f7ac5250636f5042": "Mentions",
   "1dababaacd5f2de7": "Pull requests are unavailable for this project.",
   "0da821c9ea7d44c7": "No matching pull requests.",
-  "134dda79db45a126": "Copy ID",
   "3511278d5dd9baa7": "ahead of pace",
   "0917c826a5fdee5a": "on pace",
   "6cd96f5df77bdddd": "under pace",
@@ -7875,12 +7874,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Goal set",
-  "50a7302620702fd1": "Sending feedback to OpenAI...",
-  "56b08973f1be2a25": "Feedback sent to OpenAI",
-  "46192a8d0101dc1d": ["Thread ID: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Could not send feedback to OpenAI",
-  "b194c0c461e28712": ["Feedback sent to OpenAI.\n\nThread ID: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Could not send feedback to OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1m",
   "99176868269d7231": "More",
   "d45dc451f6f567a2": "Arrange",
@@ -10770,8 +10763,6 @@
   "13e193600720c760": "Side chat not started",
   "41eefa9664feb838": "Ask a side question",
   "a2d531704cf91055": ["Type the question after ", ["command"], ", then send it."],
-  "52149553c01146a9": ["Start a ", ["provider"], " thread first"],
-  "bae08e8a0a01c39a": "Send a message before you submit feedback.",
   "b5b36c15ab6a86c1": "Failed to save the queued message.",
   "dda9fdfd76d93cca": ["Running for ", ["elapsed"], "s"],
   "1e9683e8ced34c3f": "Navigate up",
@@ -10854,7 +10845,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
   "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
   "380ac33a4ff9f22e": "Loading environments",
   "5db99c0d6e154509": "Connections on this device are managed in Settings.",
@@ -11012,16 +11002,8 @@
   },
   "464403aea87c6189": "Crash log unavailable",
   "7464b878a45eda77": "Startup crash records are only kept in store and TestFlight builds.",
-  "b769ecfb64585798": "Crash reports",
-  "dc7bb245682702c3": "Send crash reports",
-  "e98d7b1583b5057c": [
-    "When the app connects to a computer through ",
-    ["product"],
-    ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
   "93eb8ae0bf209025": "Reading crash log…",
   "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
-  "58df920ec2681250": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "1dd993097b000338": "Could not display diff",
   "9f5803fbf9c4c9f2": "Try loading the diff view again.",
   "6303d25312581389": "Retry diff",
@@ -12109,7 +12091,6 @@
   "4381c94345c4140e": "No matching commands.",
   "3a850760ba5ca0fb": "No results.",
   "eb14f029220a1981": "Dismiss error",
-  "faa445c38ffaeb3f": "Dismiss feedback notice",
   "916d94493a523a44": "Cancel editing queued message",
   "b2ec7dff2dde1179": "Editing queued message",
   "3cf5edff32d8b019": "Dismiss usage limits",
@@ -13912,5 +13893,11 @@
   "8b02d3cdb4d6ac64": "Start T3 Code there, then reconnect to link without a pairing code.",
   "c582e63ceef6b938": "Gate script (optional)",
   "88ce790ab2ad728f": "Runs before each scheduled run. The agent starts only if it exits 0.",
-  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0."
+  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0.",
+  "77671d055717828f": "Save this report on the host?",
+  "e440007ffa345a9a": "Approved reports stay in the environment's local database.",
+  "15d31e578fdeeda8": "Save locally",
+  "c28ca8b282ae2b58": "Saved locally",
+  "c5c13484879dc7ab": "Save this report on the host?",
+  "1dfc4821257bbd27": "Approved reports stay in the environment's local database."
 }

@@ -9,7 +9,6 @@ import {
   composerRunsDraftLocally,
 } from "@t3tools/client-runtime/state/composer-dispatch";
 import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread-requests";
-import { parseCodexFeedbackCommand } from "@t3tools/client-runtime/state/threads";
 import {
   pastedTextDisposition,
   replaceTextSelection,
@@ -132,12 +131,7 @@ import {
   type ComposerMenuEdit,
   useComposerWorkspace,
 } from "./ComposerCommandMenu.tsx";
-import {
-  sendCodexFeedback,
-  startSideChat,
-  useComposerLocalCommands,
-} from "./composerLocalCommands.ts";
-import { ComposerFeedback } from "./ComposerFeedback.tsx";
+import { startSideChat, useComposerLocalCommands } from "./composerLocalCommands.ts";
 import { ComposerUsageLimits } from "./ComposerUsageLimits.tsx";
 import { useDictation } from "./dictation.ts";
 import {
@@ -720,13 +714,12 @@ export function Composer(props: {
     sendOpen && (phase === "recording" || transcribing) && !dictation.sendQueued;
   const controls = props.run?.controls;
   const redirectsApproval = (props.run?.approvals.length ?? 0) > 0;
-  // `/side`, `/clear`, `/usage` and Codex's `/feedback` run here, so they never queue or steer.
+  // `/side`, `/clear` and `/usage` run here, so they never queue or steer.
   const draftRunsLocally = composerRunsDraftLocally({
     text: draft,
     holdsOnlyText: attachments.length === 0,
     sideChat: props.run !== undefined && props.onSend === undefined && !redirectsApproval,
     usageLimits: local.offersUsageLimits,
-    codexFeedback: local.codexFeedback && !redirectsApproval,
     freshSession: local.offersFreshSession && !redirectsApproval,
   });
   const presentation = resolveComposerSendPresentation(
@@ -803,24 +796,6 @@ export function Composer(props: {
     ) {
       setFreshSessionPending(composerKey, true);
       clearDraft();
-      return;
-    }
-    const feedbackCommand =
-      threadCommand && local.codexFeedback && sending.length === 0
-        ? parseCodexFeedbackCommand(text)
-        : null;
-    if (feedbackCommand) {
-      if (local.activeProviderThreadId === null) {
-        void showAlert("Start a Codex thread first", "Send a message before you submit feedback.");
-        return;
-      }
-      void sendCodexFeedback({
-        threadRef: props.threadRef,
-        key: composerKey,
-        command: text,
-        reason: feedbackCommand,
-        clearDraft,
-      });
       return;
     }
     let references: ReadonlyArray<ChatAttachment> = [];
@@ -1297,7 +1272,6 @@ export function Composer(props: {
           onClose={() => setUsageOpenedAt(null)}
         />
       )}
-      <ComposerFeedback composerKey={composerKey} />
       {message === null ? null : (
         <Text
           fontSize={13}

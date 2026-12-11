@@ -44,7 +44,7 @@ export function FeedbackRequestCard(props: {
     const Icon =
       display.kind === "pending-elsewhere"
         ? LockIcon
-        : display.outcome === "sent"
+        : display.outcome !== "not-sent"
           ? CheckIcon
           : MinusIcon;
     return (
@@ -126,10 +126,20 @@ function PendingFeedbackRequest(props: {
       <div className="flex min-w-0 flex-col gap-1">
         <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           <MessageSquareIcon className="size-3.5 shrink-0 text-icon-muted" aria-hidden />
-          <T>Send this report to the T3 team?</T>
+          {props.item.preview.localOnly ? (
+            <T>Save this report on the host?</T>
+          ) : (
+            <T>Send this report to the T3 team?</T>
+          )}
         </h3>
         <p className="text-xs text-muted-foreground">
-          <T>This is everything that leaves your machine. Nothing is sent unless you press Send.</T>
+          {props.item.preview.localOnly ? (
+            <T>Approved reports stay in the environment's local database.</T>
+          ) : (
+            <T>
+              This is everything that leaves your machine. Nothing is sent unless you press Send.
+            </T>
+          )}
         </p>
       </div>
       {props.item.conversationTrace !== undefined ? (
@@ -171,7 +181,7 @@ function PendingFeedbackRequest(props: {
           <T>Don't send</T>
         </Button>
         <Button type="button" size="sm" disabled={disabled} onClick={() => void send("send")}>
-          <T>Send</T>
+          {props.item.preview.localOnly ? <T>Save locally</T> : <T>Send</T>}
         </Button>
       </div>
     </section>
