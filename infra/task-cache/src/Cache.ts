@@ -13,6 +13,7 @@ export class CacheError extends Schema.TaggedError<CacheError>()("CacheError", {
   reason: Schema.String,
   // Which protocol step failed, for diagnostic logs and traces.
   stage: Schema.optional(Schema.String),
+  cause: Schema.optional(Schema.Defect()),
 }) {}
 
 export class Bindings extends Context.Service<
