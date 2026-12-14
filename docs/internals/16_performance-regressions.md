@@ -33,8 +33,8 @@ and client-side subscription, prefetch, Ack, and refetch efficiency is enforced 
 [`wireEfficiency.test.ts`](../../packages/client-runtime/src/state/wireEfficiency.test.ts). Run
 `vp run report:wire run --out <path>` and `vp run report:wire compare <before> <after>` locally
 whenever changing wire schemas, RPC streaming, compression, config/settings/shell sync, or client
-query/subscription wiring; CI publishes all three measurements in the single PR comment managed by
-[`thread-transfer-report.yml`](../../.github/workflows/thread-transfer-report.yml).
+query/subscription wiring. Upstream CI publishes all three measurements in the single PR comment managed by
+[`thread-transfer-report.yml`](../../.github/upstream-workflows/thread-transfer-report.yml).
 
 Core wire invariants:
 

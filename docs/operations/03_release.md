@@ -1,5 +1,13 @@
 # Release Runbook
 
+## Linux x64 CLI for this fork
+
+Push a tag matching `my-*` (for example, `my-2026.12.14`) to run [the CLI release workflow](../../.github/workflows/my-cli-release.yml). It runs `scripts/build-cli.sh` and publishes the tested archive as `t3-linux-x64.tar.gz` on the tag's GitHub Release. The CLI version follows the build script's usual version selection.
+
+## Upstream releases
+
+The rest of this runbook describes upstream automation. This fork keeps those workflows disabled under [`.github/upstream-workflows/`](../../.github/upstream-workflows/).
+
 Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
 
 ## Channels and triggers
