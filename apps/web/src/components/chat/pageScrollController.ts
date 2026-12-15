@@ -7,10 +7,9 @@ const PAGE_SCROLL_BOUNDARY_EPSILON_PX = 1;
 const PAGE_SCROLL_HOLD_DELAY_MS = PAGE_SCROLL_ANIMATION_MS;
 
 export type PageScrollKey = "PageUp" | "PageDown";
-export type TimelineScrollKey = PageScrollKey | "Home" | "End";
 
-export function isTimelineScrollKey(key: string): key is TimelineScrollKey {
-  return key === "PageUp" || key === "PageDown" || key === "Home" || key === "End";
+export function isPageScrollKey(key: string): key is PageScrollKey {
+  return key === "PageUp" || key === "PageDown";
 }
 
 type PageScrollMetrics = {
@@ -21,18 +20,17 @@ type PageScrollMetrics = {
 
 function canScrollInDirection(
   { clientHeight, scrollHeight, scrollTop }: PageScrollMetrics,
-  key: TimelineScrollKey,
+  key: PageScrollKey,
 ): boolean {
   const maxScrollTop = Math.max(0, scrollHeight - clientHeight);
   const clampedScrollTop = Math.min(maxScrollTop, Math.max(0, scrollTop));
-  return key === "PageUp" || key === "Home"
+  return key === "PageUp"
     ? clampedScrollTop > PAGE_SCROLL_BOUNDARY_EPSILON_PX
     : clampedScrollTop < maxScrollTop - PAGE_SCROLL_BOUNDARY_EPSILON_PX;
 }
 
 export function getTimelinePageScrollKey({
   altKey,
-  caretAtBoundary,
   clientHeight,
   ctrlKey,
   defaultPrevented,
@@ -45,7 +43,6 @@ export function getTimelinePageScrollKey({
   shiftKey,
 }: {
   altKey: boolean;
-  caretAtBoundary: boolean;
   clientHeight: number;
   ctrlKey: boolean;
   defaultPrevented: boolean;
@@ -56,8 +53,8 @@ export function getTimelinePageScrollKey({
   scrollHeight: number;
   scrollTop: number;
   shiftKey: boolean;
-}): TimelineScrollKey | null {
-  if (!isTimelineScrollKey(key)) {
+}): PageScrollKey | null {
+  if (!isPageScrollKey(key)) {
     return null;
   }
   if (
@@ -72,7 +69,6 @@ export function getTimelinePageScrollKey({
     return null;
   }
 
-  if ((key === "Home" || key === "End") && !caretAtBoundary) return null;
   return canScrollInDirection({ clientHeight, scrollHeight, scrollTop }, key) ? null : key;
 }
 
@@ -91,7 +87,7 @@ type PageScrollEnv = {
   prefersReducedMotion: () => boolean;
 };
 
-export function getPageScrollEnv(view: Window = window): PageScrollEnv {
+function getPageScrollEnv(view: Window = window): PageScrollEnv {
   return {
     now: () => view.performance.now(),
     requestAnimationFrame: (callback) => view.requestAnimationFrame(callback),
@@ -154,7 +150,7 @@ function easeInOut(progress: number): number {
   return y(value);
 }
 
-export function animatePageScroll(
+function animatePageScroll(
   apply: (progress: number) => void,
   signal: AbortSignal,
   env: PageScrollEnv,

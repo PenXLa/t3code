@@ -152,8 +152,8 @@ import type { ComposerEditorMode } from "./chat/composerDraftHistoryCache";
 import { ModelMentionChip, modelMentionKey, modelMentionKeysAtom } from "./chat/ModelMentionChip";
 import {
   getTimelinePageScrollKey,
-  isTimelineScrollKey,
-  type TimelineScrollKey,
+  isPageScrollKey,
+  type PageScrollKey,
 } from "./chat/pageScrollController";
 import { ContextChip } from "./ContextChip";
 import {
@@ -243,7 +243,7 @@ export interface ComposerPromptEditorProps {
   ) => void;
   onVisibleSelectionChange?: () => void;
   onCommandKeyDown?: (key: string, event: KeyboardEvent, isTaskItem?: boolean) => boolean;
-  onPageScrollKeyDown?: (key: TimelineScrollKey, repeat: boolean) => boolean;
+  onPageScrollKeyDown?: (key: PageScrollKey) => void;
   onPageScrollKeyUp?: (key: string) => void;
   onPageScrollRelease?: () => void;
   onCitationSubmitAndSend?: () => boolean;
@@ -1631,17 +1631,9 @@ function ComposerPromptEditorTiptapInner(
           },
         },
         handleKeyDown: (view, event) => {
-          if (isTimelineScrollKey(event.key)) {
+          if (isPageScrollKey(event.key)) {
             const { onPageScrollKeyDown, onPageScrollRelease } = readCallbacks();
-            const { selection, doc } = view.state;
             const key = getTimelinePageScrollKey({
-              caretAtBoundary:
-                selection.empty &&
-                (event.key === "Home"
-                  ? selection.from === Selection.findFrom(doc.resolve(0), 1, true)?.from
-                  : event.key === "End" &&
-                    selection.to ===
-                      Selection.findFrom(doc.resolve(doc.content.size), -1, true)?.to),
               altKey: event.altKey,
               clientHeight: view.dom.clientHeight,
               ctrlKey: event.ctrlKey,
@@ -1654,7 +1646,8 @@ function ComposerPromptEditorTiptapInner(
               scrollTop: view.dom.scrollTop,
               shiftKey: event.shiftKey,
             });
-            if (key && !hasCommandForKeyDown(event) && onPageScrollKeyDown?.(key, event.repeat)) {
+            if (key && onPageScrollKeyDown && !hasCommandForKeyDown(event)) {
+              onPageScrollKeyDown(key);
               return true;
             }
             onPageScrollRelease?.();
