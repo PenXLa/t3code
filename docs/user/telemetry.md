@@ -4,9 +4,9 @@ T3 Code keeps logs, resource history, and trace spans on the environment host fo
 
 ## Agent feedback
 
-**Settings → Labs → Agent feedback** controls who can create reports saved on the host.
+**Settings → Maintenance → Agent feedback** controls who can create reports saved on the host.
 
-- **Off** disables feedback tools.
+- **Off** (default) disables feedback tools.
 - **When I ask** shows a preview card before the agent saves a report you requested. You can choose whether to include a bounded conversation excerpt.
 - **Automatic** also lets agents save local reports about errors they encounter.
 
