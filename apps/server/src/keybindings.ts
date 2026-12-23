@@ -144,6 +144,11 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
     add: defaultKeybinding("usage.period.quarter", "mod+alt+4"),
     replaceWith: defaultKeybinding("usage.period.quarter", "mod+shift+4"),
   },
+  {
+    id: "terminal.split:cmd+d",
+    match: { key: "mod+d", command: "terminal.split", when: "terminalFocus" },
+    replaceWith: defaultKeybinding("terminal.split", "cmd+d"),
+  },
 ];
 
 function keybindingShortcutContext(rule: KeybindingRule): string | null {

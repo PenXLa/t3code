@@ -105,11 +105,6 @@ const DEFAULT_BINDINGS = compile([
   { shortcut: modShortcut("j"), command: "terminal.toggle" },
   { shortcut: modShortcut("b", { altKey: true }), command: "rightPanel.toggle" },
   {
-    shortcut: modShortcut("d"),
-    command: "terminal.split",
-    whenAst: whenIdentifier("terminalFocus"),
-  },
-  {
     shortcut: modShortcut("d", { shiftKey: true }),
     command: "terminal.splitVertical",
     whenAst: whenIdentifier("terminalFocus"),
@@ -266,8 +261,11 @@ describe("split/new/close terminal shortcuts", () => {
           context: { composerRequiresModifier },
         }),
       });
-    assert.isNull(shortcutLabelForCommand(DEFAULT_RESOLVED_KEYBINDINGS, "terminal.split", "Linux"));
-    assert.strictEqual(label("terminal.split", "Linux"), "Ctrl+D");
+    assert.isNull(
+      shortcutLabelForCommand(DEFAULT_RESOLVED_KEYBINDINGS, "terminal.split", "MacIntel"),
+    );
+    assert.strictEqual(label("terminal.split", "MacIntel"), "\u2318D");
+    assert.isNull(label("terminal.split", "Linux"));
     assert.strictEqual(label("diff.toggle", "Linux"), "Ctrl+D");
     assert.strictEqual(label("terminal.previous", "Linux"), "Ctrl+Alt+[");
     assert.strictEqual(label("terminal.previous", "MacIntel"), "\u21e7\u2318[");

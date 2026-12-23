@@ -571,7 +571,7 @@ describe("GhosttyTerminalSurface visibility", () => {
     key(surface, "a", "KeyA");
     key(surface, "a", "KeyA", {}, "keyup");
     key(surface, "Control", "ControlLeft", { ctrlKey: true });
-    // App capture stops Ctrl+D before it reaches the terminal input.
+    // Simulate a custom shortcut capturing Ctrl+D before it reaches the terminal input.
     key(surface, "d", "KeyD", { ctrlKey: true }, "keydown", window);
     key(surface, "d", "KeyD", { ctrlKey: true }, "keyup");
     key(surface, "Control", "ControlLeft", {}, "keyup");

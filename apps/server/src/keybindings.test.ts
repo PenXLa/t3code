@@ -289,6 +289,23 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }).pipe(Effect.provide(layerKeybindings())),
   );
 
+  it.effect("migrates the saved terminal split default without changing custom shortcuts", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const previous = { key: "mod+d", command: "terminal.split", when: "terminalFocus" } as const;
+      const custom = { ...previous, key: "ctrl+alt+d" };
+      yield* writeKeybindingsConfig(keybindingsConfigPath, [previous, custom]);
+
+      const keybindings = yield* Keybindings.Keybindings;
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      const persisted = yield* readKeybindingsConfig(keybindingsConfigPath);
+      assert.deepEqual(
+        persisted.filter((rule) => rule.command === "terminal.split"),
+        [{ ...previous, key: "cmd+d", when: "terminalFocus && isMac" }, custom],
+      );
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
   it.effect("moves configs saved with Cmd+Shift+3/4 usage shortcuts to the macOS ones", () =>
     Effect.gen(function* () {
       const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
