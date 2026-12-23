@@ -106,3 +106,27 @@ describe("scrubFeedback", () => {
     expect(scrubFeedback(`${"b\n".repeat(2_000)}tail`, [], 1_000)).toBe("b\n".repeat(500));
   });
 });
+
+describe("feedback text", () => {
+  it("keeps a URL's address and drops its query and fragment", () => {
+    expect(scrubFeedback("open https://example.test/login?project=private-name now", [])).toBe(
+      "open https://example.test/login?[redacted] now",
+    );
+    expect(
+      scrubFeedback("open https://example.test/search?filter=(open)&project=private-name", []),
+    ).toBe("open https://example.test/search?[redacted]");
+    expect(scrubFeedback("see https://example.test/docs#team's-private-name", [])).toBe(
+      "see https://example.test/docs?[redacted]",
+    );
+    // A known address is replaced first. Its query goes with it.
+    expect(
+      scrubFeedback("open https://example.test?project=private-name", ["https://example.test"]),
+    ).toBe("open [redacted]");
+    expect(scrubFeedback("see https://example.test/docs#private-heading", [])).toBe(
+      "see https://example.test/docs?[redacted]",
+    );
+    expect(scrubFeedback("see https://example.test/docs", [])).toBe(
+      "see https://example.test/docs",
+    );
+  });
+});

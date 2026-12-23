@@ -9,6 +9,10 @@ const TOKEN_PREFIX =
 const JWT = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gu;
 const CREDENTIAL_URL = /\b[a-z][a-z0-9+.-]*:\/\/[^\s/@]+@\S+/giu;
 const EMAIL = /[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/gu;
+// A URL's query and fragment can name a project, a user or a token, so only the address stays.
+const URL_QUERY_OR_HASH = /(\bhttps?:\/\/[^\s?#]+)[?#][^\s"\x60<>]*/giu;
+// The same for an address that a known value already replaced.
+const REDACTED_URL_QUERY_OR_HASH = /(\[redacted\])[?#][^\s"\x60<>]+/gu;
 // Where an absolute path starts: `/a/`, `~/` or `~\`, `file://`, a drive, UNC, or a redacted known
 // prefix.
 const pathStart = (outside: string) =>
@@ -112,6 +116,8 @@ export function scrubFeedbackText(
   ].map((value) => new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(value)}(?![A-Za-z0-9_])`, "gu"));
   // Secrets and known values on the original text, before either can break the other's match.
   scrubbed = redactAll(scrubbed, [CREDENTIAL_URL, TOKEN_PREFIX, JWT, EMAIL, ...known])
+    .replaceAll(URL_QUERY_OR_HASH, `$1?${REDACTED}`)
+    .replaceAll(REDACTED_URL_QUERY_OR_HASH, "$1")
     .replaceAll(QUOTED_PATH, (quoted) => `${quoted[0]}${REDACTED}${quoted[0]}`)
     .replaceAll(PATH, REDACTED)
     .replaceAll(LONG_RUN, (run) =>
