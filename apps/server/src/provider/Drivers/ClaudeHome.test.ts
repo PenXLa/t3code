@@ -2,6 +2,7 @@ import * as NodeOS from "node:os";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
+import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -13,6 +14,11 @@ import {
   mergeClaudeProcessEnvironment,
   resolveClaudeHomePath,
 } from "./ClaudeHome.ts";
+
+const agentMode = (native: boolean) =>
+  ConfigProvider.layer(
+    ConfigProvider.fromEnv({ env: { T3CODE_NATIVE_AGENT_MODE: String(native) } }),
+  );
 
 it.layer(NodeServices.layer)("ClaudeHome", (it) => {
   describe("Claude home resolution", () => {
@@ -50,6 +56,24 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
     );
   });
 
+  // regression: #63619 Claude Code declares io.modelcontextprotocol/ui to MCP servers only with this set
+  it.effect.each([
+    { native: false, inherited: undefined, expected: "1" },
+    { native: true, inherited: undefined, expected: undefined },
+    { native: true, inherited: "0", expected: "0" },
+  ])(
+    "sets the MCP Apps host flag for native=$native and inherited=$inherited",
+    ({ native, inherited, expected }) =>
+      Effect.gen(function* () {
+        const environment = yield* mergeClaudeProcessEnvironment(
+          { homePath: "", enabled: false },
+          undefined,
+          inherited === undefined ? {} : { CLAUDE_CODE_MCP_APPS_HOST: inherited },
+        );
+        expect(environment.CLAUDE_CODE_MCP_APPS_HOST).toBe(expected);
+      }).pipe(Effect.provide(agentMode(native))),
+  );
+
   it.effect(
     "drops the launching Claude session and Electron's run-as-Node flag, and labels processes t3-code unless overridden, without reading settings while turned off",
     () =>
@@ -75,12 +99,14 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
           yield* mergeClaudeProcessEnvironment({ homePath, enabled: true }, undefined, host),
         ).toEqual({
           CLAUDE_CODE_ENTRYPOINT: "t3-code",
+          CLAUDE_CODE_MCP_APPS_HOST: "1",
           KEEP: "1",
         });
         expect(
           yield* mergeClaudeProcessEnvironment({ homePath, enabled: true }, instance, host),
         ).toEqual({
           CLAUDE_CODE_ENTRYPOINT: "instance",
+          CLAUDE_CODE_MCP_APPS_HOST: "1",
           CLAUDE_EFFORT: "low",
           KEEP: "1",
         });
@@ -97,6 +123,6 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
           (yield* mergeClaudeProcessEnvironment({ homePath, enabled: false }, instance, host))
             .CLAUDE_CODE_ENTRYPOINT,
         ).toBe("instance");
-      }),
+      }).pipe(Effect.provide(agentMode(false))),
   );
 });
