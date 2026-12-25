@@ -3,6 +3,7 @@
 # (dependency install, caches) lives in update-content.sh.
 set -euo pipefail
 
+sudo install -d -o "$(id -un)" -g "$(id -gn)" "$HOME/.cache" "$HOME/.cache/pnpm"
 sh "$(dirname -- "$0")/persist-home.sh"
 
 # The Vite+ CLI is the repo task runner (vp i, vp run dev, vp test run).
