@@ -258,6 +258,7 @@ import * as MuseUsageHome from "@t3tools/provider-muse/server/MuseUsageHome";
 import * as CursorAccountReader from "@t3tools/provider-cursor/server/CursorAccountReader";
 import * as CursorUsageAccounts from "@t3tools/provider-cursor/server/CursorUsageAccounts";
 import * as UsageService from "./usage/UsageService.ts";
+import * as WrappedService from "./wrapped/WrappedService.ts";
 import * as CodexUsageHistory from "./usage/CodexUsageHistory.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
@@ -887,7 +888,12 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.provideMerge(RuntimeLayer.layerEventInfrastructure),
   // Settlement registers queued settle scripts in PendingSettleScripts; storage cleanup reads them.
   Layer.provideMerge(
-    Layer.mergeAll(ProjectStore.layer, ThreadSearch.layer, PendingSettleScripts.layer),
+    Layer.mergeAll(
+      ProjectStore.layer,
+      ThreadSearch.layer,
+      PendingSettleScripts.layer,
+      WrappedService.layer,
+    ),
   ),
   Layer.provideMerge(SecretCheck.layer),
   Layer.provideMerge(SecretResolver.layer),
@@ -1119,6 +1125,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerSelfUpdate.layer.pipe(
       Layer.provide(layerDesktopAppUpdate),
       Layer.provide(ServerSecretStore.layer),
+      Layer.provideMerge(ServerSelfUpdate.layerRefusedUpdates),
     ),
   ),
   Layer.provide(ProviderMaintenanceRunner.layer),
@@ -1263,10 +1270,10 @@ export const layerApplication = Layer.unwrap(
             const localOrigin = `http://${loopbackUrlHostForAddress(address)}:${address.port}`;
             const endpointRuntime = yield* CloudManagedEndpointRuntime.CloudManagedEndpointRuntime;
             const runManagedTunnelRecovery = yield* makeManagedTunnelRecovery({
-              recover: (config, { onRelayRequest }) =>
+              recover: (config, context) =>
                 cloudLink.recoverManagedTunnel(localOrigin, config, {
                   retryRuntimeFailures: true,
-                  onRelayRequest,
+                  ...context,
                 }),
               isRetryable: (error) =>
                 CloudLink.shouldRetryCloudLink(error) &&
