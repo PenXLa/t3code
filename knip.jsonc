@@ -17,6 +17,12 @@
         ".github/scripts/pr-limits.cjs",
         ".github/scripts/test-delta.cjs",
       ],
+      "github-actions": {
+        "config": [
+          ".github/{workflows,upstream-workflows}/*.{yml,yaml}",
+          ".github/**/action.{yml,yaml}",
+        ],
+      },
       "vite": { "entry": [".github/**/*.test.cjs"] },
       "vitest": { "entry": [".github/**/*.test.cjs"] },
     },
