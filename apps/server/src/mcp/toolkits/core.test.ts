@@ -399,6 +399,51 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
   ),
 );
 
+it.effect("keeps the local feedback code stable for an HTML preview install failure", () => {
+  const error = new PreviewBrowser.PreviewBrowserInstallError({
+    detail: "Cannot write /private/browser.",
+    cause: new Error("https://private.invalid/download"),
+  });
+  return Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const feedback = yield* ToolFailures.ToolFailures;
+    const result = yield* server
+      .callTool({
+        name: "html_preview",
+        arguments: { html: "<p>Private page</p>" },
+      })
+      .pipe(
+        Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+        Effect.provideService(McpSchema.McpServerClient, client),
+      );
+    expect(result.isError).toBe(true);
+    expect(result.content).toEqual([{ type: "text", text: error.message }]);
+    expect(feedback.latest(threadId, "html_preview", yield* Clock.currentTimeMillis)).toBe(
+      "orchestration_error",
+    );
+  }).pipe(
+    Effect.provide(
+      McpHttpServer.layerHtmlToolkit.pipe(
+        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+        Layer.provideMerge(ToolFailures.layer),
+        Layer.provide(McpProviderSessions.layer),
+        Layer.provide(ThreadViewers.layer),
+        Layer.provide(
+          Layer.succeed(PreviewBrowser.PreviewBrowser, {
+            executable: Effect.fail(error),
+            installed: Effect.succeedNone,
+          }),
+        ),
+        Layer.provide(
+          layerCoreSupport({
+            seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId)],
+          }),
+        ),
+      ),
+    ),
+  );
+});
+
 it.effect("captures send_to_user results for providers that drop MCP outputs", () =>
   Effect.gen(function* () {
     const server = yield* McpServer.McpServer;

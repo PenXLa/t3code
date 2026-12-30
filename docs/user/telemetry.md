@@ -14,4 +14,4 @@ List reports on the host with `t3 feedback list [--json]`.
 
 ## Agent activity for mobile notifications
 
-**Settings → Sharing & access → Publish agent activity** sends project and thread titles, model names, and turn status to the T3 Connect relay for [mobile notifications and live activities](./mobile-notifications.md). Turn it off in the environment's settings to stop publishing that activity.
+**Settings → Sharing & access → Publish agent activity** sends project and thread titles, model names, and turn status to the T3 Connect relay for [mobile notifications and live activities](./remote-access.md#mobile-notifications). Turn it off in the environment's settings to stop publishing that activity.
