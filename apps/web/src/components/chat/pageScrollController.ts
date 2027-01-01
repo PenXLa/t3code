@@ -87,7 +87,7 @@ type PageScrollEnv = {
   prefersReducedMotion: () => boolean;
 };
 
-function getPageScrollEnv(view: Window = window): PageScrollEnv {
+export function getPageScrollEnv(view: Window = window): PageScrollEnv {
   return {
     now: () => view.performance.now(),
     requestAnimationFrame: (callback) => view.requestAnimationFrame(callback),

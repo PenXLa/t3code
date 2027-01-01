@@ -438,6 +438,7 @@ export function useComposerSend(input: ComposerSendInput) {
     setThreadError,
   });
   const { sendInFlight: sendInFlightRef } = draftSendState(routeThreadKey);
+  const notSentToastId = `chat-send-draft-not-sent:${draftId}`;
   const composerSendGenerationRef = useRef(0);
   const environmentUnavailableSendToastSlotRef = useRef(0);
   // A send awaits uploads before it declines, so it reads the approvals pending by then.
@@ -1744,8 +1745,10 @@ export function useComposerSend(input: ComposerSendInput) {
           releaseDraftAttachments(composerAttachmentsSnapshot);
         }
         acknowledgeActiveThreadWoke();
-        // A draft still on screen finalizes once its thread route takes over.
         if (sentDraftThreadRef) {
+          // An earlier send of this draft can report itself not sent while this one prepares.
+          toastManager.close(notSentToastId);
+          // A draft still on screen finalizes once its thread route takes over.
           if (backgroundDraftOpened || currentRouteThreadKeyRef.current !== routeThreadKey) {
             finalizePromotedDraftThreadByRef(sentDraftThreadRef);
           } else {
@@ -1960,7 +1963,6 @@ export function useComposerSend(input: ComposerSendInput) {
   };
 
   const onSendLatest = useStableCallback(onSend);
-  const notSentToastId = `chat-send-draft-not-sent:${draftId}`;
   // Auto balance can move a draft to another machine, and so to another key, while it stays open.
   const isStillOpen = () => currentRouteThreadKeyRef.current !== null;
   const reportDraftChangedBeforeSend = () => {
